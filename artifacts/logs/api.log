@@ -1808,3 +1808,339 @@ info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
       Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
 info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
       Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 308.6035ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 308.6713ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 312.8877ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 313.282ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 308.6817ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 308.8539ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 310.4235ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 310.5459ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 311.806ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 311.8843ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 312.3675ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 312.5905ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 312.504ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 312.5502ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 396.5595ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 396.6104ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 338.6895ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 338.7432ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 324.2225ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 324.2767ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 325.9435ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 326.184ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 314.6179ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 314.69ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 307.3121ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 307.3823ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 315.9883ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 316.0372ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 309.3294ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 309.5002ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 311.6605ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 311.7591ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 314.4169ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 314.4766ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 316.1033ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 316.1502ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 342.3748ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 342.4251ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 392.2607ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 392.4147ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 344.3667ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 344.4326ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 546.4442ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 546.5004ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 313.3495ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 313.4663ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 311.186ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 311.2661ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 380.115ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 380.2027ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 315.2028ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 315.2917ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 324.5001ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 324.595ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 317.6727ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 317.7124ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 380.627ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 380.7327ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 312.071ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 312.1118ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 321.222ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 321.2733ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 315.2596ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 315.3246ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 375.393ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 375.4375ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 443.1524ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 443.2316ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 318.1037ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 318.181ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 384.2292ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 384.4846ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 326.4156ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 326.4776ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 310.1095ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 310.1609ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 472.5972ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 472.7728ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 312.41ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 312.4985ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/positionRisk?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 333.8591ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 333.9364ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[101]
+      Received HTTP response headers after 320.3855ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[101]
+      End processing HTTP request after 320.4635ms - 200
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.LogicalHandler[100]
+      Start processing HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
+info: System.Net.Http.HttpClient.BinanceFuturesTradeClient.ClientHandler[100]
+      Sending HTTP request GET https://fapi.binance.com/fapi/v2/balance?*
