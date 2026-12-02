@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Biboot.Radar.Api/Biboot.Radar.Api.csproj" />
+    <Project Path="src/Biboot.Radar.Domain/Biboot.Radar.Domain.csproj" />
+    <Project Path="src/Biboot.Radar.Infrastructure/Biboot.Radar.Infrastructure.csproj" />
+    <Project Path="src/Biboot.Radar.Worker/Biboot.Radar.Worker.csproj" />
+  </Folder>
+</Solution>

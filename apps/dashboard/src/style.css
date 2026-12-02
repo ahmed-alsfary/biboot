@@ -1,0 +1,47 @@
+:root {
+  --bg0: #071018;
+  --bg1: #0d1b27;
+  --bg2: #132536;
+  --line: rgba(140, 180, 210, 0.18);
+  --text: #e7f0f7;
+  --muted: #8aa0b5;
+  --long: #2fd67b;
+  --short: #ff6b6b;
+  --watch: #f0b429;
+  --accent: #4cc9f0;
+  --panel: rgba(13, 27, 39, 0.92);
+  --glow: rgba(76, 201, 240, 0.18);
+  font-family: "IBM Plex Sans", sans-serif;
+  color: var(--text);
+  background: var(--bg0);
+  line-height: 1.4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(76, 201, 240, 0.16), transparent 55%),
+    radial-gradient(900px 500px at 90% 0%, rgba(47, 214, 123, 0.1), transparent 50%),
+    linear-gradient(180deg, #071018 0%, #0a1520 45%, #071018 100%);
+}
+
+h1, h2, h3 {
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+#app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}

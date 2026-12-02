@@ -1,0 +1,78 @@
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: biboot-timescaledb
+    environment:
+      POSTGRES_DB: biboot_radar
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: radar
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radar -d biboot_radar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: biboot-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/Biboot.Radar.Worker/Dockerfile
+    container_name: biboot-worker
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Radar: Host=timescaledb;Port=5432;Database=biboot_radar;Username=radar;Password=radar
+      Redis__ConnectionString: redis:6379
+      Binance__ApiKey: ${BINANCE_API_KEY:-}
+      Binance__ApiSecret: ${BINANCE_API_SECRET:-}
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Biboot.Radar.Api/Dockerfile
+    container_name: biboot-api
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Radar: Host=timescaledb;Port=5432;Database=biboot_radar;Username=radar;Password=radar
+      Redis__ConnectionString: redis:6379
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ./apps/dashboard
+      dockerfile: Dockerfile
+    container_name: biboot-dashboard
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  timescale_data:
