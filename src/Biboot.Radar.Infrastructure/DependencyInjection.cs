@@ -16,6 +16,7 @@ public static class DependencyInjection
     {
         services.Configure<RadarOptions>(configuration.GetSection(RadarOptions.SectionName));
         services.Configure<BinanceOptions>(configuration.GetSection(BinanceOptions.SectionName));
+        services.Configure<TradingOptions>(configuration.GetSection(TradingOptions.SectionName));
         services.Configure<RedisOptions>(configuration.GetSection(RedisOptions.SectionName));
 
         var connectionString = configuration.GetConnectionString("Radar")
@@ -25,9 +26,13 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString));
 
         services.AddHttpClient<IBinanceRestClient, BinanceRestClient>();
+        services.AddHttpClient(nameof(BinanceFuturesTradeClient));
         services.AddHttpClient(nameof(ExternalSignalIntelService));
         services.AddSingleton<IBinanceAggTradeHub, BinanceAggTradeHub>();
+        services.AddSingleton<IBinanceFuturesTradeClient, BinanceFuturesTradeClient>();
         services.AddSingleton<IExternalSignalIntelService, ExternalSignalIntelService>();
+        services.AddSingleton<ITradeExecutionService, TradeExecutionService>();
+        services.AddSingleton<ITradeKpiService, TradeKpiService>();
 
         var redisConnection = configuration.GetSection(RedisOptions.SectionName)["ConnectionString"]
                               ?? "localhost:6379";

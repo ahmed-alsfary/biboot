@@ -142,3 +142,39 @@ public sealed class RadarSetting
     public string Value { get; set; } = string.Empty;
     public DateTimeOffset UpdatedAt { get; set; }
 }
+
+/// <summary>Trades opened by this radar (auto or manual) — used for History page.</summary>
+public sealed class RadarBotTrade
+{
+    public long Id { get; set; }
+    public long? NotificationId { get; set; }
+    public long? SignalId { get; set; }
+    public string Symbol { get; set; } = string.Empty;
+    public string Side { get; set; } = string.Empty;
+    public decimal Quantity { get; set; }
+    public decimal Entry { get; set; }
+    public decimal StopLoss { get; set; }
+    /// <summary>Active take-profit level (TP1 first, then TP2 after scale-out).</summary>
+    public decimal TakeProfit { get; set; }
+    public decimal TakeProfit1 { get; set; }
+    public decimal TakeProfit2 { get; set; }
+    public int Leverage { get; set; }
+    public decimal NotionalUsdt { get; set; }
+    public string? EntryOrderId { get; set; }
+    public string? StopOrderId { get; set; }
+    public string? TakeProfitOrderId { get; set; }
+    public bool IsAuto { get; set; }
+    public bool ProtectionOk { get; set; }
+    /// <summary>TP1 = waiting half-exit; BE_TP2 = SL at breakeven + TP2 on remainder; DONE = flat.</summary>
+    public string ScaleStage { get; set; } = "TP1";
+    /// <summary>Signal strategy key, e.g. MomentumScalpShort.</summary>
+    public string StrategyKind { get; set; } = "Unknown";
+    /// <summary>Signal entry used for sizing (slippage = fill vs planned when available).</summary>
+    public decimal PlannedEntry { get; set; }
+    public string Status { get; set; } = "OPEN";
+    public decimal? RealizedPnl { get; set; }
+    /// <summary>Estimated commission USDT (negative) when resolved from Binance income.</summary>
+    public decimal? CommissionUsdt { get; set; }
+    public DateTimeOffset OpenedAt { get; set; }
+    public DateTimeOffset? ClosedAt { get; set; }
+}

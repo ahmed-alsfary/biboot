@@ -86,6 +86,25 @@ public static class IndicatorCalculator
         return (candle.Close - candle.Open) / candle.Open * 100m;
     }
 
+    /// <summary>Percent change from open of the bar N bars back to the latest close.</summary>
+    public static decimal PriceChangeWindowPercent(IReadOnlyList<CandleBar> candles1m, int bars)
+    {
+        if (candles1m.Count == 0 || bars <= 0)
+        {
+            return 0m;
+        }
+
+        var take = Math.Min(bars, candles1m.Count);
+        var start = candles1m[^take];
+        var end = candles1m[^1];
+        if (start.Open <= 0)
+        {
+            return 0m;
+        }
+
+        return (end.Close - start.Open) / start.Open * 100m;
+    }
+
     public static decimal TradeCountRatio(IReadOnlyList<CandleBar> candles1m, int period)
     {
         if (candles1m.Count == 0)

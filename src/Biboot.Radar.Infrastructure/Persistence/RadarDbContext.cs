@@ -18,6 +18,7 @@ public sealed class RadarDbContext : DbContext
     public DbSet<AlertNotification> Notifications => Set<AlertNotification>();
     public DbSet<ActivityLogEntry> ActivityLogs => Set<ActivityLogEntry>();
     public DbSet<RadarSetting> Settings => Set<RadarSetting>();
+    public DbSet<RadarBotTrade> BotTrades => Set<RadarBotTrade>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -115,6 +116,25 @@ public sealed class RadarDbContext : DbContext
             e.HasKey(x => x.Key);
             e.Property(x => x.Key).HasMaxLength(128);
             e.Property(x => x.Value).HasMaxLength(4000);
+        });
+
+        modelBuilder.Entity<RadarBotTrade>(e =>
+        {
+            e.ToTable("bot_trades");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedOnAdd();
+            e.Property(x => x.Symbol).HasMaxLength(32);
+            e.Property(x => x.Side).HasMaxLength(8);
+            e.Property(x => x.EntryOrderId).HasMaxLength(64);
+            e.Property(x => x.StopOrderId).HasMaxLength(64);
+            e.Property(x => x.TakeProfitOrderId).HasMaxLength(64);
+            e.Property(x => x.ScaleStage).HasMaxLength(16);
+            e.Property(x => x.StrategyKind).HasMaxLength(48);
+            e.Property(x => x.Status).HasMaxLength(16);
+            e.HasIndex(x => x.OpenedAt);
+            e.HasIndex(x => new { x.IsAuto, x.OpenedAt });
+            e.HasIndex(x => new { x.Symbol, x.OpenedAt });
+            e.HasIndex(x => x.Status);
         });
     }
 }

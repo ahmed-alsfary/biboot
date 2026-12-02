@@ -12,6 +12,7 @@ public sealed class MarketSnapshot
     public decimal VolumeRatio5m { get; init; }
     public decimal TakerBuyRatio { get; init; }
     public decimal PriceChange1mPercent { get; init; }
+    public decimal PriceChange5mPercent { get; init; }
     public decimal OpenInterestChange5mPercent { get; init; }
     public decimal TradeCountRatio { get; init; }
     public decimal FundingRate { get; init; }

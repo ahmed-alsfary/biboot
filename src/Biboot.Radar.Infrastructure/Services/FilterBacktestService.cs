@@ -295,6 +295,7 @@ public sealed class FilterBacktestService : IFilterBacktestService
                 VolumeRatio5m = IndicatorCalculator.VolumeRatioWindow(window, 5, period),
                 TakerBuyRatio = IndicatorCalculator.TakerBuyRatio(latest),
                 PriceChange1mPercent = IndicatorCalculator.PriceChangePercent(latest),
+                PriceChange5mPercent = IndicatorCalculator.PriceChangeWindowPercent(window, 5),
                 OpenInterestChange5mPercent = IndicatorCalculator.OpenInterestChangePercent(
                     oiWindow,
                     TimeSpan.FromMinutes(15)),

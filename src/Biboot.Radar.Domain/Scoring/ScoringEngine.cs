@@ -212,8 +212,10 @@ public sealed class ScoringEngine
             return 0;
         }
 
-        var volScore = Math.Clamp(s.QuoteVolume24h / (universe.MinQuoteVolume24hUsd * 4m), 0.4m, 1m);
-        var spreadScore = 1m - Math.Clamp(s.SpreadPercent / universe.MaxSpreadPercent, 0m, 1m) * 0.5m;
+        var minVol = universe.MinQuoteVolume24hUsd > 0 ? universe.MinQuoteVolume24hUsd : 1_000_000m;
+        var maxSpread = universe.MaxSpreadPercent > 0 ? universe.MaxSpreadPercent : 2m;
+        var volScore = Math.Clamp(s.QuoteVolume24h / (minVol * 4m), 0.4m, 1m);
+        var spreadScore = 1m - Math.Clamp(s.SpreadPercent / maxSpread, 0m, 1m) * 0.5m;
         return (int)Math.Round(max * volScore * spreadScore);
     }
 }

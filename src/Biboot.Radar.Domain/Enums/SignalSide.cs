@@ -12,7 +12,26 @@ public enum SignalKind
     EarlyPump = 1,
     EarlyDump = 2,
     ShortSqueeze = 3,
-    LongSqueeze = 4
+    LongSqueeze = 4,
+    MomentumScalpLong = 5,
+    MomentumScalpShort = 6,
+    /// <summary>Short after a failed post-pump rally: OI unwind + sell flow + structure reject.</summary>
+    FailedRallyShort = 7,
+    /// <summary>Ride a long-liquidation flush: price down + OI down + aggressive sells.</summary>
+    CascadeFlushShort = 8,
+    /// <summary>Fade crowded longs once funding is elevated and OI starts unwinding.</summary>
+    CrowdedFadeShort = 9
+}
+
+public static class LiveStrategyKinds
+{
+    /// <summary>Strategies currently allowed to emit alerts (pump/dump disabled).</summary>
+    public static bool IsActive(SignalKind kind) =>
+        kind is SignalKind.MomentumScalpLong
+            or SignalKind.MomentumScalpShort
+            or SignalKind.FailedRallyShort
+            or SignalKind.CascadeFlushShort
+            or SignalKind.CrowdedFadeShort;
 }
 
 public enum SignalTier

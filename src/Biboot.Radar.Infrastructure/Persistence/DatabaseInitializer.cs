@@ -89,6 +89,40 @@ public static class DatabaseInitializer
                 );
                 CREATE INDEX IF NOT EXISTS "IX_positioning_snapshots_Symbol_CapturedAt"
                     ON positioning_snapshots ("Symbol", "CapturedAt");
+
+                CREATE TABLE IF NOT EXISTS bot_trades (
+                    "Id" BIGSERIAL PRIMARY KEY,
+                    "NotificationId" BIGINT NULL,
+                    "SignalId" BIGINT NULL,
+                    "Symbol" VARCHAR(32) NOT NULL,
+                    "Side" VARCHAR(8) NOT NULL,
+                    "Quantity" NUMERIC NOT NULL,
+                    "Entry" NUMERIC NOT NULL,
+                    "StopLoss" NUMERIC NOT NULL,
+                    "TakeProfit" NUMERIC NOT NULL,
+                    "Leverage" INTEGER NOT NULL DEFAULT 1,
+                    "NotionalUsdt" NUMERIC NOT NULL DEFAULT 0,
+                    "EntryOrderId" VARCHAR(64) NULL,
+                    "StopOrderId" VARCHAR(64) NULL,
+                    "TakeProfitOrderId" VARCHAR(64) NULL,
+                    "IsAuto" BOOLEAN NOT NULL DEFAULT FALSE,
+                    "ProtectionOk" BOOLEAN NOT NULL DEFAULT FALSE,
+                    "Status" VARCHAR(16) NOT NULL DEFAULT 'OPEN',
+                    "RealizedPnl" NUMERIC NULL,
+                    "OpenedAt" TIMESTAMPTZ NOT NULL,
+                    "ClosedAt" TIMESTAMPTZ NULL
+                );
+                CREATE INDEX IF NOT EXISTS "IX_bot_trades_OpenedAt" ON bot_trades ("OpenedAt");
+                CREATE INDEX IF NOT EXISTS "IX_bot_trades_IsAuto_OpenedAt" ON bot_trades ("IsAuto", "OpenedAt");
+                CREATE INDEX IF NOT EXISTS "IX_bot_trades_Symbol_OpenedAt" ON bot_trades ("Symbol", "OpenedAt");
+                CREATE INDEX IF NOT EXISTS "IX_bot_trades_Status" ON bot_trades ("Status");
+
+                ALTER TABLE bot_trades ADD COLUMN IF NOT EXISTS "TakeProfit1" NUMERIC NOT NULL DEFAULT 0;
+                ALTER TABLE bot_trades ADD COLUMN IF NOT EXISTS "TakeProfit2" NUMERIC NOT NULL DEFAULT 0;
+                ALTER TABLE bot_trades ADD COLUMN IF NOT EXISTS "ScaleStage" VARCHAR(16) NOT NULL DEFAULT 'TP1';
+                ALTER TABLE bot_trades ADD COLUMN IF NOT EXISTS "StrategyKind" VARCHAR(48) NOT NULL DEFAULT 'Unknown';
+                ALTER TABLE bot_trades ADD COLUMN IF NOT EXISTS "PlannedEntry" NUMERIC NOT NULL DEFAULT 0;
+                ALTER TABLE bot_trades ADD COLUMN IF NOT EXISTS "CommissionUsdt" NUMERIC NULL;
                 """,
                 ct);
         }

@@ -1,5 +1,6 @@
 using Biboot.Radar.Domain.Entities;
 using Biboot.Radar.Domain.Enums;
+using Biboot.Radar.Domain.Scoring;
 using Biboot.Radar.Infrastructure;
 using Biboot.Radar.Infrastructure.Persistence;
 using Biboot.Radar.Infrastructure.Redis;
@@ -28,10 +29,22 @@ app.MapGet("/api/summary", async (RadarDbContext db, CancellationToken ct) =>
     var since = DateTimeOffset.UtcNow.AddHours(-6);
     var recent = await db.Signals
         .AsNoTracking()
-        .Where(s => s.CreatedAt >= since)
+        .Where(s => s.CreatedAt >= since &&
+                    (s.Kind == SignalKind.MomentumScalpLong ||
+                     s.Kind == SignalKind.MomentumScalpShort ||
+                     s.Kind == SignalKind.FailedRallyShort ||
+                     s.Kind == SignalKind.CascadeFlushShort ||
+                     s.Kind == SignalKind.CrowdedFadeShort))
         .ToListAsync(ct);
 
-    var unread = await db.Notifications.AsNoTracking().CountAsync(n => !n.IsRead, ct);
+    var unread = await db.Notifications.AsNoTracking().CountAsync(
+        n => !n.IsRead &&
+             (n.Kind == SignalKind.MomentumScalpLong ||
+              n.Kind == SignalKind.MomentumScalpShort ||
+              n.Kind == SignalKind.FailedRallyShort ||
+              n.Kind == SignalKind.CascadeFlushShort ||
+              n.Kind == SignalKind.CrowdedFadeShort),
+        ct);
 
     return Results.Ok(new
     {
@@ -61,6 +74,9 @@ app.MapGet("/api/signals", async (
         query = query.Where(s => s.Side == parsed);
     }
 
+    // Active strategies only: hide classic pump/dump/squeeze rows.
+    query = query.Where(s => LiveStrategyKinds.IsActive(s.Kind));
+
     var items = query
         .OrderByDescending(s => s.CreatedAt)
         .ThenByDescending(s => s.Score)
@@ -83,7 +99,12 @@ app.MapGet("/api/notifications", async (
     CancellationToken ct) =>
 {
     var take = Math.Clamp(limit ?? 100, 1, 300);
-    var query = db.Notifications.AsNoTracking().AsQueryable();
+    var query = db.Notifications.AsNoTracking()
+        .Where(n => n.Kind == SignalKind.MomentumScalpLong ||
+                    n.Kind == SignalKind.MomentumScalpShort ||
+                    n.Kind == SignalKind.FailedRallyShort ||
+                    n.Kind == SignalKind.CascadeFlushShort ||
+                    n.Kind == SignalKind.CrowdedFadeShort);
     if (unreadOnly == true)
     {
         query = query.Where(n => !n.IsRead);
@@ -153,6 +174,35 @@ app.MapPost("/api/notifications/read-all", async (RadarDbContext db, Cancellatio
     return Results.Ok(new { marked = unread.Count });
 });
 
+app.MapDelete("/api/notifications/{id:long}", async (long id, RadarDbContext db, CancellationToken ct) =>
+{
+    var notification = await db.Notifications.FirstOrDefaultAsync(n => n.Id == id, ct);
+    if (notification is null)
+    {
+        return Results.NotFound();
+    }
+
+    // Remove the clicked alert plus sibling entry/result rows for the same signal.
+    List<AlertNotification> toRemove;
+    if (notification.SignalId is long signalId)
+    {
+        toRemove = await db.Notifications
+            .Where(n => n.Id == id || n.SignalId == signalId)
+            .ToListAsync(ct);
+    }
+    else
+    {
+        toRemove = [notification];
+    }
+
+    var removedIds = toRemove.Select(n => n.Id).ToList();
+    var unreadRemoved = toRemove.Count(n => !n.IsRead);
+    db.Notifications.RemoveRange(toRemove);
+    await db.SaveChangesAsync(ct);
+
+    return Results.Ok(new { deleted = removedIds.Count, ids = removedIds, unreadRemoved });
+});
+
 app.MapGet("/api/universe", async (RadarDbContext db, IRadarCache cache, CancellationToken ct) =>
 {
     var cached = await cache.GetUniverseAsync(ct);
@@ -211,7 +261,17 @@ app.MapGet("/api/universe/{symbol}/analysis", async (
             fundingRate = result.Snapshot.FundingRate,
             spreadPercent = result.Snapshot.SpreadPercent,
             quoteVolume24h = result.Snapshot.QuoteVolume24h,
-            btcChange1mPercent = result.Snapshot.BtcChange1mPercent
+            btcChange1mPercent = result.Snapshot.BtcChange1mPercent,
+            hasPositioning = result.Snapshot.HasPositioning,
+            globalLongAccount = result.Snapshot.GlobalLongAccount,
+            globalLongShortRatio = result.Snapshot.GlobalLongShortRatio,
+            topTraderLongShortRatio = result.Snapshot.TopTraderLongShortRatio,
+            topTraderPositionRatio = result.Snapshot.TopTraderPositionRatio,
+            takerBuySellRatio = result.Snapshot.TakerBuySellRatio,
+            externalLongConviction = result.Snapshot.ExternalLongConviction,
+            externalShortConviction = result.Snapshot.ExternalShortConviction,
+            externalNote = result.Snapshot.ExternalNote,
+            setupQuality = SetupQualityLabel(result.Snapshot, result.Recommendation)
         },
         recentSignals = result.RecentSignals
     });
@@ -233,6 +293,7 @@ app.MapGet("/api/status", async (
     return Results.Ok(new
     {
         healthy = runtime.IsHealthy,
+        engineEnabled = runtime.EngineEnabled,
         phase = runtime.Phase,
         detail = runtime.Detail,
         updatedAt = runtime.UpdatedAt,
@@ -245,9 +306,12 @@ app.MapGet("/api/status", async (
         universeCandidates = runtime.UniverseCandidates,
         tradableSymbols = runtime.TradableSymbols > 0 ? runtime.TradableSymbols : (universe.Count > 0 ? universe.Count : tradableDb),
         lastScanSymbols = runtime.LastScanSymbols,
+        lastScanSnapshots = runtime.LastScanSnapshots,
         lastScanCandidates = runtime.LastScanCandidates,
         lastScanPersisted = runtime.LastScanPersisted,
         lastScanAlerts = runtime.LastScanAlerts,
+        lastScanCooldownBlocked = runtime.LastScanCooldownBlocked,
+        lastScanSummary = runtime.LastScanSummary,
         db = new
         {
             candles = candleCount,
@@ -256,6 +320,161 @@ app.MapGet("/api/status", async (
             tradable = tradableDb
         }
     });
+});
+
+app.MapGet("/api/trading/status", async (ITradeExecutionService trading, CancellationToken ct) =>
+{
+    var status = await trading.GetStatusAsync(ct);
+    return Results.Ok(status);
+});
+
+app.MapPost("/api/trading/connect", async (
+    TradingCredentialsDto body,
+    ITradeExecutionService trading,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var status = await trading.SaveCredentialsAsync(body, ct);
+        return Results.Ok(status);
+    }
+    catch (Exception ex)
+    {
+        return Results.BadRequest(new { message = ex.Message });
+    }
+});
+
+app.MapPost("/api/trading/test", async (ITradeExecutionService trading, CancellationToken ct) =>
+{
+    try
+    {
+        var (ok, message, availableUsdt) = await trading.TestConnectionAsync(ct);
+        return ok
+            ? Results.Ok(new { ok, message, availableUsdt })
+            : Results.BadRequest(new { ok, message, availableUsdt });
+    }
+    catch (Exception ex)
+    {
+        return Results.BadRequest(new { ok = false, message = ex.Message });
+    }
+});
+
+app.MapPost("/api/trading/auto", async (
+    AutoTradeToggleRequest body,
+    ITradeExecutionService trading,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var status = await trading.SetAutoTradeAsync(body.Enabled, ct);
+        return Results.Ok(status);
+    }
+    catch (Exception ex)
+    {
+        return Results.BadRequest(new { message = ex.Message });
+    }
+});
+
+app.MapGet("/api/trading/positions", async (ITradeExecutionService trading, CancellationToken ct) =>
+{
+    var snapshot = await trading.GetOpenPositionsAsync(ct);
+    return snapshot.Ok
+        ? Results.Ok(snapshot)
+        : Results.BadRequest(snapshot);
+});
+
+app.MapGet("/api/trading/history", async (
+    ITradeExecutionService trading,
+    int? days,
+    CancellationToken ct) =>
+{
+    var snapshot = await trading.GetTradeHistoryAsync(days ?? 7, ct);
+    return snapshot.Ok
+        ? Results.Ok(snapshot)
+        : Results.BadRequest(snapshot);
+});
+
+app.MapGet("/api/trading/kpi", async (
+    ITradeKpiService kpi,
+    int? days,
+    CancellationToken ct) =>
+{
+    var snapshot = await kpi.GetWeeklyKpiAsync(days ?? 7, ct);
+    return snapshot.Ok
+        ? Results.Ok(snapshot)
+        : Results.BadRequest(snapshot);
+});
+
+app.MapDelete("/api/trading/connect", async (ITradeExecutionService trading, CancellationToken ct) =>
+{
+    await trading.ClearCredentialsAsync(ct);
+    return Results.Ok(new { cleared = true });
+});
+
+app.MapPost("/api/trading/open", async (
+    OpenTradeRequest body,
+    ITradeExecutionService trading,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var result = await trading.OpenFromAlertAsync(body, ct);
+        // Entry may fill even when SL/TP fail — always return body; use ok flag.
+        return result.Ok || result.EntryOrderId is not null
+            ? Results.Ok(result)
+            : Results.BadRequest(result);
+    }
+    catch (Exception ex)
+    {
+        return Results.BadRequest(new { ok = false, message = ex.Message });
+    }
+});
+
+app.MapPost("/api/trading/protect", async (
+    OpenTradeRequest body,
+    ITradeExecutionService trading,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var result = await trading.ProtectFromAlertAsync(body, ct);
+        return result.Ok
+            ? Results.Ok(result)
+            : Results.BadRequest(result);
+    }
+    catch (Exception ex)
+    {
+        return Results.BadRequest(new { ok = false, message = ex.Message });
+    }
+});
+
+app.MapPost("/api/trading/protect-unprotected", async (
+    ITradeExecutionService trading,
+    CancellationToken ct) =>
+{
+    try
+    {
+        var result = await trading.ProtectUnprotectedBotTradesAsync(ct);
+        return result.Ok
+            ? Results.Ok(result)
+            : Results.BadRequest(result);
+    }
+    catch (Exception ex)
+    {
+        return Results.BadRequest(new { ok = false, message = ex.Message });
+    }
+});
+
+app.MapPost("/api/engine/start", async (IRadarActivityService activity, CancellationToken ct) =>
+{
+    await activity.SetEngineEnabledAsync(true, ct);
+    return Results.Ok(new { engineEnabled = true });
+});
+
+app.MapPost("/api/engine/stop", async (IRadarActivityService activity, CancellationToken ct) =>
+{
+    await activity.SetEngineEnabledAsync(false, ct);
+    return Results.Ok(new { engineEnabled = false });
 });
 
 app.MapGet("/api/logs", async (IRadarActivityService activity, int? limit, CancellationToken ct) =>
@@ -324,6 +543,37 @@ static string FormatOutcomeLabel(SignalOutcome outcome) => outcome switch
     SignalOutcome.TimeStop => "TIME",
     _ => "OPEN"
 };
+
+static string SetupQualityLabel(MarketSnapshot s, string recommendation)
+{
+    var points = 0;
+    if (s.VolumeRatio1m >= 4) points++;
+    if (s.VolumeRatio5m >= 2.5m) points++;
+    if (s.TradeCountRatio >= 2.5m) points++;
+    if (recommendation is "SELL" or "SHORT")
+    {
+        if (s.FundingRate >= 0.0003m) points++;
+        if (s.HasPositioning && s.GlobalLongAccount >= 0.55m) points++;
+        if (s.HasPositioning && s.TopTraderLongShortRatio > 0 && s.TopTraderLongShortRatio < 1m) points++;
+        if (s.OpenInterestChange5mPercent < 0) points++;
+        if (s.ExternalShortConviction >= 3) points++;
+    }
+    else if (recommendation is "BUY" or "LONG")
+    {
+        if (s.OpenInterestChange5mPercent >= 1m) points++;
+        if (s.TakerBuyRatio >= 60m) points++;
+        if (s.HasPositioning && s.TakerBuySellRatio >= 1.05m) points++;
+        if (s.ExternalLongConviction >= 3) points++;
+    }
+
+    return points switch
+    {
+        >= 6 => "Excellent",
+        >= 4 => "Good",
+        >= 2 => "Fair",
+        _ => "Weak"
+    };
+}
 
 static object MapSignal(RadarSignal s) => new
 {

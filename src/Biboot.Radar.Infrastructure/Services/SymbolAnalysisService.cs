@@ -82,7 +82,10 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
             };
         }
 
-        var hardSignals = _detection.Evaluate(snapshot, _radar);
+        // Scalp-only analysis: ignore classic pump/dump/squeeze entirely.
+        var hardSignals = _detection.Evaluate(snapshot, _radar)
+            .Where(s => LiveStrategyKinds.IsActive(s.Kind))
+            .ToList();
         var longScore = _scoring.ScoreLong(snapshot, _radar).Total;
         var shortScore = _scoring.ScoreShort(snapshot, _radar).Total;
         var soft = SoftBias(snapshot, longScore, shortScore);
@@ -99,10 +102,11 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
                 active.Side == SignalSide.Long ? "BUY" : "WATCH";
             regime = active.Kind switch
             {
-                SignalKind.EarlyPump => "PUMP",
-                SignalKind.EarlyDump => "DUMP",
-                SignalKind.ShortSqueeze => "SHORT_SQUEEZE",
-                SignalKind.LongSqueeze => "LONG_SQUEEZE",
+                SignalKind.MomentumScalpLong => "MOMENTUM_SCALP_LONG",
+                SignalKind.MomentumScalpShort => "MOMENTUM_SCALP_SHORT",
+                SignalKind.FailedRallyShort => "FAILED_RALLY_SHORT",
+                SignalKind.CascadeFlushShort => "CASCADE_FLUSH_SHORT",
+                SignalKind.CrowdedFadeShort => "CROWDED_FADE_SHORT",
                 _ => soft.Regime
             };
             confidence = active.Tier.ToString();
@@ -118,7 +122,12 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
 
         var recent = await db.Signals
             .AsNoTracking()
-            .Where(s => s.Symbol == symbol)
+            .Where(s => s.Symbol == symbol &&
+                        (s.Kind == SignalKind.MomentumScalpLong ||
+                         s.Kind == SignalKind.MomentumScalpShort ||
+                         s.Kind == SignalKind.FailedRallyShort ||
+                         s.Kind == SignalKind.CascadeFlushShort ||
+                         s.Kind == SignalKind.CrowdedFadeShort))
             .OrderByDescending(s => s.CreatedAt)
             .Take(8)
             .Select(s => new
@@ -133,30 +142,10 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
             })
             .ToListAsync(ct);
 
-        var lastPump = recent.FirstOrDefault(r =>
-            string.Equals(r.kind, nameof(SignalKind.EarlyPump), StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(r.kind, nameof(SignalKind.ShortSqueeze), StringComparison.OrdinalIgnoreCase));
-        var lastDump = recent.FirstOrDefault(r =>
-            string.Equals(r.kind, nameof(SignalKind.EarlyDump), StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(r.kind, nameof(SignalKind.LongSqueeze), StringComparison.OrdinalIgnoreCase));
-
         if (recent.Count > 0)
         {
-            var historyBits = new List<string>();
-            if (lastPump is not null)
-            {
-                historyBits.Add($"last pump-like {lastPump.createdAt:HH:mm} UTC score {lastPump.Score}");
-            }
-
-            if (lastDump is not null)
-            {
-                historyBits.Add($"last dump-like {lastDump.createdAt:HH:mm} UTC score {lastDump.Score}");
-            }
-
-            if (historyBits.Count > 0)
-            {
-                summary = $"{summary} | History: {string.Join("; ", historyBits)}";
-            }
+            var latest = recent[0];
+            summary = $"{summary} | History: last {latest.kind} {latest.createdAt:HH:mm} UTC score {latest.Score}";
         }
 
         return new SymbolAnalysisResult
@@ -193,31 +182,31 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
         if (buyPressure && longScore >= shortScore)
         {
             var conf = longScore >= 65 ? "Strong" : longScore >= 50 ? "Medium" : "Low";
-            return ("BUY", "EARLY_PUMP_BIAS", conf,
+            return ("BUY", "MOMENTUM_LONG_BIAS", conf,
                 $"Buy bias: taker buy {s.TakerBuyRatio:0.0}%, vol {s.VolumeRatio1m:0.0}×, Δ1m {s.PriceChange1mPercent:0.00}%.");
         }
 
         if (sellPressure && shortScore >= longScore)
         {
             var conf = shortScore >= 65 ? "Strong" : shortScore >= 50 ? "Medium" : "Low";
-            return ("SELL", "EARLY_DUMP_BIAS", conf,
+            return ("SELL", "MOMENTUM_SHORT_BIAS", conf,
                 $"Sell bias: taker buy {s.TakerBuyRatio:0.0}%, vol {s.VolumeRatio1m:0.0}×, Δ1m {s.PriceChange1mPercent:0.00}%.");
         }
 
         if (longScore >= shortScore + 10 && longScore >= 48)
         {
-            return ("WATCH", "PUMP_WATCH", "Low",
-                $"Lean long (score {longScore} vs {shortScore}) but filters not fully confirmed.");
+            return ("WATCH", "LONG_WATCH", "Low",
+                $"Lean long (score {longScore} vs {shortScore}) but scalp filters not fully confirmed.");
         }
 
         if (shortScore >= longScore + 10 && shortScore >= 48)
         {
-            return ("WATCH", "DUMP_WATCH", "Low",
-                $"Lean short (score {shortScore} vs {longScore}) but filters not fully confirmed.");
+            return ("WATCH", "SHORT_WATCH", "Low",
+                $"Lean short (score {shortScore} vs {longScore}) but scalp filters not fully confirmed.");
         }
 
         return ("WAIT", "NEUTRAL", "Low",
-            $"No clear pump/dump edge right now (long {longScore} / short {shortScore}).");
+            $"No clear momentum-scalp edge right now (long {longScore} / short {shortScore}).");
     }
 
     private async Task<MarketSnapshot?> BuildSnapshotAsync(
@@ -292,6 +281,7 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
             VolumeRatio5m = IndicatorCalculator.VolumeRatioWindow(closedOrLatest, 5, period),
             TakerBuyRatio = IndicatorCalculator.TakerBuyRatio(latest),
             PriceChange1mPercent = IndicatorCalculator.PriceChangePercent(latest),
+            PriceChange5mPercent = IndicatorCalculator.PriceChangeWindowPercent(closedOrLatest, 5),
             OpenInterestChange5mPercent = IndicatorCalculator.OpenInterestChangePercent(oi, TimeSpan.FromMinutes(5)),
             TradeCountRatio = IndicatorCalculator.TradeCountRatio(closedOrLatest, period),
             FundingRate = funding,

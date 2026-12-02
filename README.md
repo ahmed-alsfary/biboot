@@ -14,7 +14,7 @@ Signal-first radar for USDT-M perpetual futures. Detects early pump, early dump,
 | Dashboard | Vue 3 + Vite |
 | Alerts | In-app Notifications page |
 
-**MVP scope:** collect → detect → score → alert/dashboard. No live order execution.
+**MVP scope:** collect → detect → score → alert/dashboard. Optional one-click Binance Futures entry + SL/TP1 from Alerts (manual confirm only; keys stored locally).
 
 ## Repository layout
 
@@ -61,6 +61,27 @@ Services:
 - Dashboard: http://localhost:5173
 - TimescaleDB: `localhost:5432` (`radar` / `radar` / `biboot_radar`)
 - Redis: `localhost:6379`
+
+## Start / stop (fastest)
+
+Double-click in Finder (repo root):
+
+| File | Action |
+| --- | --- |
+| `Radar Control.command` | Small UI: تشغيل / إيقاف / إعادة تشغيل |
+| `Start Radar.command` | Start API + Worker + Dashboard |
+| `Stop Radar.command` | Stop API + Worker + Dashboard |
+
+Or from terminal:
+
+```bash
+./scripts/radar-ctl.sh start
+./scripts/radar-ctl.sh stop
+./scripts/radar-ctl.sh status
+python3 scripts/radar-panel.py   # http://127.0.0.1:5099
+```
+
+Closing the Mac stops Radar processes. Postgres/Redis stay as brew services. After reboot, open `Radar Control.command` → **تشغيل**.
 
 ## Local development (no Docker)
 

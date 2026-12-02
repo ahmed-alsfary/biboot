@@ -16,6 +16,8 @@ public interface IRadarActivityService
     Task UpdateStatusAsync(Action<RadarRuntimeStatus> mutate, CancellationToken ct = default);
     Task<RadarRuntimeStatus> GetStatusAsync(CancellationToken ct = default);
     Task<IReadOnlyList<ActivityLogEntry>> GetLogsAsync(int limit = 100, CancellationToken ct = default);
+    Task<bool> GetEngineEnabledAsync(CancellationToken ct = default);
+    Task SetEngineEnabledAsync(bool enabled, CancellationToken ct = default);
 }
 
 public sealed class RadarActivityService : IRadarActivityService
@@ -87,6 +89,7 @@ public sealed class RadarActivityService : IRadarActivityService
 
     public async Task<RadarRuntimeStatus> GetStatusAsync(CancellationToken ct = default)
     {
+        var engineEnabled = await GetEngineEnabledAsync(ct);
         try
         {
             using var scope = _scopeFactory.CreateScope();
@@ -98,6 +101,7 @@ public sealed class RadarActivityService : IRadarActivityService
                 var parsed = JsonSerializer.Deserialize<RadarRuntimeStatus>(row.Value, JsonOptions);
                 if (parsed is not null)
                 {
+                    parsed.EngineEnabled = engineEnabled;
                     return parsed;
                 }
             }
@@ -109,8 +113,69 @@ public sealed class RadarActivityService : IRadarActivityService
 
         lock (_gate)
         {
-            return Clone(_status);
+            var snapshot = Clone(_status);
+            snapshot.EngineEnabled = engineEnabled;
+            return snapshot;
         }
+    }
+
+    public async Task<bool> GetEngineEnabledAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<RadarDbContext>();
+            var row = await db.Settings.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Key == "engine_enabled", ct);
+            if (row is null)
+            {
+                return true;
+            }
+
+            return !string.Equals(row.Value, "false", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Failed reading engine_enabled");
+            return true;
+        }
+    }
+
+    public async Task SetEngineEnabledAsync(bool enabled, CancellationToken ct = default)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<RadarDbContext>();
+        var row = await db.Settings.FirstOrDefaultAsync(x => x.Key == "engine_enabled", ct);
+        var now = DateTimeOffset.UtcNow;
+        var value = enabled ? "true" : "false";
+        if (row is null)
+        {
+            db.Settings.Add(new RadarSetting
+            {
+                Key = "engine_enabled",
+                Value = value,
+                UpdatedAt = now
+            });
+        }
+        else
+        {
+            row.Value = value;
+            row.UpdatedAt = now;
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        lock (_gate)
+        {
+            _status.EngineEnabled = enabled;
+        }
+
+        // Do not overwrite worker runtime_status from API process memory.
+        await WriteAsync(
+            "info",
+            "engine",
+            enabled ? "Pump/dump engine STARTED" : "Pump/dump engine STOPPED",
+            ct);
     }
 
     public async Task<IReadOnlyList<ActivityLogEntry>> GetLogsAsync(int limit = 100, CancellationToken ct = default)
@@ -197,9 +262,13 @@ public sealed class RadarActivityService : IRadarActivityService
         UniverseCandidates = s.UniverseCandidates,
         TradableSymbols = s.TradableSymbols,
         LastScanSymbols = s.LastScanSymbols,
+        LastScanSnapshots = s.LastScanSnapshots,
         LastScanCandidates = s.LastScanCandidates,
         LastScanPersisted = s.LastScanPersisted,
         LastScanAlerts = s.LastScanAlerts,
-        Detail = s.Detail
+        LastScanCooldownBlocked = s.LastScanCooldownBlocked,
+        LastScanSummary = s.LastScanSummary,
+        Detail = s.Detail,
+        EngineEnabled = s.EngineEnabled
     };
 }
