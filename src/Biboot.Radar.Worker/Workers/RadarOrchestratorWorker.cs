@@ -312,7 +312,7 @@ public sealed class RadarOrchestratorWorker : BackgroundService
                 {
                     var ok = await RunWhileEnabledAsync(async ct =>
                     {
-                        await _activity.InfoAsync("scanner", $"Scanning {symbols.Count} symbols (scalp / failed-rally / cascade / crowded-fade)…", ct);
+                        await _activity.InfoAsync("scanner", $"Scanning {symbols.Count} symbols (scalp / failed-rally / cascade / crowded-fade / trend-breakout)…", ct);
                         await _activity.UpdateStatusAsync(s =>
                         {
                             s.Phase = "scanning";

@@ -10,6 +10,7 @@ public sealed class RadarOptions
     public FailedRallyShortOptions FailedRallyShort { get; set; } = new();
     public CascadeFlushShortOptions CascadeFlushShort { get; set; } = new();
     public CrowdedFadeShortOptions CrowdedFadeShort { get; set; } = new();
+    public TrendBreakoutOptions TrendBreakout { get; set; } = new();
     public ScoringOptions Scoring { get; set; } = new();
     public RiskOptions Risk { get; set; } = new();
     public AlertOptions Alerts { get; set; } = new();
@@ -259,6 +260,56 @@ public sealed class CrowdedFadeShortOptions
     public int CooldownMinutes { get; set; } = 30;
 }
 
+/// <summary>
+/// Medium-horizon Donchian breakout on 15m bars, filtered by 15m/1h SMA trend.
+/// Wider stops and multi-hour time stop vs scalp strategies.
+/// </summary>
+public sealed class TrendBreakoutOptions
+{
+    public bool Enabled { get; set; } = true;
+    public bool EnableLong { get; set; } = true;
+    public bool EnableShort { get; set; } = true;
+
+    /// <summary>Primary signal interval (Donchian + volume).</summary>
+    public string SignalInterval { get; set; } = "15m";
+
+    /// <summary>Donchian lookback bars on the signal interval (20×15m ≈ 5h).</summary>
+    public int DonchianPeriod { get; set; } = 20;
+
+    /// <summary>SMA period on signal interval for trend filter.</summary>
+    public int TrendSmaPeriod { get; set; } = 50;
+
+    /// <summary>Optional slower SMA on 1h (0 = disable 1h filter).</summary>
+    public int TrendSma1hPeriod { get; set; } = 20;
+
+    /// <summary>Require breakout bar 15m volume ≥ this × average.</summary>
+    public decimal MinVolumeRatio15m { get; set; } = 1.25m;
+
+    public decimal MaxSpreadPercent { get; set; } = 0.25m;
+    public decimal MinQuoteVolume24h { get; set; } = 5_000_000m;
+
+    /// <summary>Block longs when BTC 1m change is below this (crash filter).</summary>
+    public decimal BtcCrash1mPercent { get; set; } = -1.2m;
+
+    /// <summary>Block shorts when BTC 1m change is above this (spike filter).</summary>
+    public decimal BtcSpike1mPercent { get; set; } = 1.2m;
+
+    public bool RequireTrendFilter { get; set; } = true;
+
+    /// <summary>How close live price must stay to the breakout close (percent).</summary>
+    public decimal MaxExtensionFromBreakoutPercent { get; set; } = 1.2m;
+
+    public int TimeStopMinutes { get; set; } = 240;
+    public decimal StopPercent { get; set; } = 1.8m;
+    public decimal AtrStopMultiplier { get; set; } = 1.6m;
+    public decimal Tp1RMultiple { get; set; } = 1.0m;
+    public decimal Tp2RMultiple { get; set; } = 2.0m;
+    public decimal Tp3RMultiple { get; set; } = 3.0m;
+
+    public int MinScore { get; set; } = 68;
+    public int CooldownMinutes { get; set; } = 90;
+}
+
 public sealed class ScoringOptions
 {
     public int VolumeAnomalyMax { get; set; } = 25;
@@ -305,7 +356,7 @@ public sealed class BinanceOptions
     public int FundingPollMinutes { get; set; } = 5;
     public int PositioningPollSeconds { get; set; } = 90;
     public int PositioningTopSymbols { get; set; } = 120;
-    public int SignalScanSeconds { get; set; } = 15;
+    public int SignalScanSeconds { get; set; } = 10;
     public int MaxConcurrentRest { get; set; } = 8;
 }
 

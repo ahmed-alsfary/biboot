@@ -202,4 +202,29 @@ public static class IndicatorCalculator
 
         return false;
     }
+
+    /// <summary>
+    /// Donchian channel over the prior <paramref name="period"/> bars (excludes the latest bar by default).
+    /// </summary>
+    public static (decimal High, decimal Low) DonchianPrior(
+        IReadOnlyList<CandleBar> candles,
+        int period,
+        bool excludeLast = true)
+    {
+        if (candles.Count == 0 || period <= 0)
+        {
+            return (0m, 0m);
+        }
+
+        var source = excludeLast && candles.Count > 1
+            ? candles.Take(candles.Count - 1).ToList()
+            : candles.ToList();
+        if (source.Count == 0)
+        {
+            return (0m, 0m);
+        }
+
+        var window = source.TakeLast(Math.Min(period, source.Count)).ToList();
+        return (window.Max(c => c.High), window.Min(c => c.Low));
+    }
 }

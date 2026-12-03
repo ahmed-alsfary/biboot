@@ -27,23 +27,14 @@ app.MapGet("/api/health", () => Results.Ok(new { status = "ok", utc = DateTimeOf
 app.MapGet("/api/summary", async (RadarDbContext db, CancellationToken ct) =>
 {
     var since = DateTimeOffset.UtcNow.AddHours(-6);
+    var activeKinds = LiveStrategyKinds.Active;
     var recent = await db.Signals
         .AsNoTracking()
-        .Where(s => s.CreatedAt >= since &&
-                    (s.Kind == SignalKind.MomentumScalpLong ||
-                     s.Kind == SignalKind.MomentumScalpShort ||
-                     s.Kind == SignalKind.FailedRallyShort ||
-                     s.Kind == SignalKind.CascadeFlushShort ||
-                     s.Kind == SignalKind.CrowdedFadeShort))
+        .Where(s => s.CreatedAt >= since && activeKinds.Contains(s.Kind))
         .ToListAsync(ct);
 
     var unread = await db.Notifications.AsNoTracking().CountAsync(
-        n => !n.IsRead &&
-             (n.Kind == SignalKind.MomentumScalpLong ||
-              n.Kind == SignalKind.MomentumScalpShort ||
-              n.Kind == SignalKind.FailedRallyShort ||
-              n.Kind == SignalKind.CascadeFlushShort ||
-              n.Kind == SignalKind.CrowdedFadeShort),
+        n => !n.IsRead && activeKinds.Contains(n.Kind),
         ct);
 
     return Results.Ok(new
@@ -99,12 +90,9 @@ app.MapGet("/api/notifications", async (
     CancellationToken ct) =>
 {
     var take = Math.Clamp(limit ?? 100, 1, 300);
+    var activeKinds = LiveStrategyKinds.Active;
     var query = db.Notifications.AsNoTracking()
-        .Where(n => n.Kind == SignalKind.MomentumScalpLong ||
-                    n.Kind == SignalKind.MomentumScalpShort ||
-                    n.Kind == SignalKind.FailedRallyShort ||
-                    n.Kind == SignalKind.CascadeFlushShort ||
-                    n.Kind == SignalKind.CrowdedFadeShort);
+        .Where(n => activeKinds.Contains(n.Kind));
     if (unreadOnly == true)
     {
         query = query.Where(n => !n.IsRead);
@@ -506,6 +494,7 @@ app.MapGet("/api/backtest/filters", (Microsoft.Extensions.Options.IOptionsMonito
     return Results.Ok(new
     {
         detection = o.Detection,
+        trendBreakout = o.TrendBreakout,
         scoring = o.Scoring,
         risk = o.Risk,
         alerts = o.Alerts

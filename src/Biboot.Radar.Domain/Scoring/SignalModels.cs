@@ -24,6 +24,22 @@ public sealed class MarketSnapshot
     public bool BrokeLocalSupport { get; init; }
     public bool HasGaplessHistory { get; init; }
 
+    // 15m / 1h trend-breakout context (0 / false when history missing)
+    public decimal DonchianHigh15m { get; init; }
+    public decimal DonchianLow15m { get; init; }
+    public decimal Sma15m { get; init; }
+    public decimal Sma1h { get; init; }
+    public decimal Atr15m { get; init; }
+    public decimal VolumeRatio15m { get; init; }
+    public decimal PriceChange15mPercent { get; init; }
+    public bool BrokeDonchianHigh15m { get; init; }
+    public bool BrokeDonchianLow15m { get; init; }
+    public bool TrendUp15m { get; init; }
+    public bool TrendDown15m { get; init; }
+    public bool TrendUp1h { get; init; }
+    public bool TrendDown1h { get; init; }
+    public bool HasTrendBreakoutContext { get; init; }
+
     // Positioning / crowding (0 when unknown)
     public decimal GlobalLongAccount { get; init; }
     public decimal GlobalLongShortRatio { get; init; }

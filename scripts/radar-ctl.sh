@@ -112,6 +112,16 @@ cmd_stop() {
   echo "[$(ts)] Stopped (Postgres/Redis left running)."
 }
 
+detach_run() {
+  # macOS-friendly detach (no setsid). Runs cmd in a new session when possible.
+  if command -v setsid >/dev/null 2>&1; then
+    setsid "$@" </dev/null >/dev/null 2>&1 &
+  else
+    nohup "$@" </dev/null >/dev/null 2>&1 &
+  fi
+  echo $!
+}
+
 start_api() {
   if is_up api; then
     echo "[$(ts)] API already up"
@@ -120,10 +130,11 @@ start_api() {
   stop_port 5080
   (
     cd "$ROOT/src/Biboot.Radar.Api"
-    # setsid detaches from the caller PGID so Cursor/agent shells cannot reap the API
-    setsid env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
-      "$API_BIN" >>"$LOG_DIR/api.log" 2>&1 < /dev/null &
+    # Redirect inside env so detach_run's /dev/null does not swallow logs — use wrapper.
+    nohup env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
+      "$API_BIN" >>"$LOG_DIR/api.log" 2>&1 </dev/null &
     echo $! >"$RUN_DIR/api.pid"
+    disown $! 2>/dev/null || true
   )
   for _ in $(seq 1 40); do
     if is_up api; then
@@ -142,11 +153,13 @@ start_worker() {
     return 0
   fi
   pkill -f 'Biboot\.Radar\.Worker' 2>/dev/null || true
+  sleep 0.5
   (
     cd "$ROOT/src/Biboot.Radar.Worker"
-    setsid env ASPNETCORE_ENVIRONMENT=Development \
-      "$WORKER_BIN" >>"$LOG_DIR/worker.log" 2>&1 < /dev/null &
+    nohup env ASPNETCORE_ENVIRONMENT=Development \
+      "$WORKER_BIN" >>"$LOG_DIR/worker.log" 2>&1 </dev/null &
     echo $! >"$RUN_DIR/worker.pid"
+    disown $! 2>/dev/null || true
   )
   sleep 1
   if is_up worker; then
@@ -166,8 +179,9 @@ start_dash() {
   fi
   (
     cd "$ROOT/apps/dashboard"
-    setsid npm run dev -- --host 127.0.0.1 --port 5173 >>"$LOG_DIR/dashboard.log" 2>&1 < /dev/null &
+    nohup npm run dev -- --host 127.0.0.1 --port 5173 >>"$LOG_DIR/dashboard.log" 2>&1 </dev/null &
     echo $! >"$RUN_DIR/dash.pid"
+    disown $! 2>/dev/null || true
   )
   for _ in $(seq 1 40); do
     if is_up dash; then

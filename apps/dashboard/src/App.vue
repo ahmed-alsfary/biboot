@@ -198,11 +198,13 @@ const alertStrategyTabs = [
   { id: 'scalp', label: 'Scalp · Momentum' },
   { id: 'failedRally', label: 'Failed Rally Short' },
   { id: 'cascade', label: 'Cascade Flush Short' },
-  { id: 'crowded', label: 'Crowded Fade Short' }
+  { id: 'crowded', label: 'Crowded Fade Short' },
+  { id: 'trend', label: 'Trend Breakout 15m' }
 ]
 
 function strategyTabId(kind) {
   const value = String(kind || '')
+  if (value.includes('TrendBreakout')) return 'trend'
   if (value.includes('CascadeFlush')) return 'cascade'
   if (value.includes('CrowdedFade')) return 'crowded'
   if (value.includes('FailedRally')) return 'failedRally'
@@ -229,6 +231,7 @@ const alertStrategyCounts = computed(() => {
     failedRally: 0,
     cascade: 0,
     crowded: 0,
+    trend: 0,
     other: 0
   }
   for (const n of notifications.value) {
@@ -711,6 +714,8 @@ function regimeLabel(value) {
     FAILED_RALLY_SHORT: 'Failed rally short',
     CASCADE_FLUSH_SHORT: 'Cascade flush short',
     CROWDED_FADE_SHORT: 'Crowded fade short',
+    TREND_BREAKOUT_LONG: 'Trend breakout · Long',
+    TREND_BREAKOUT_SHORT: 'Trend breakout · Short',
     MOMENTUM_LONG_BIAS: 'Momentum long bias',
     MOMENTUM_SHORT_BIAS: 'Momentum short bias',
     LONG_WATCH: 'Long watch',
@@ -732,13 +737,16 @@ function strategyLabel(kind) {
     MomentumScalpShort: 'Scalp · Momentum',
     FailedRallyShort: 'Failed Rally Short',
     CascadeFlushShort: 'Cascade Flush Short',
-    CrowdedFadeShort: 'Crowded Fade Short'
+    CrowdedFadeShort: 'Crowded Fade Short',
+    TrendBreakoutLong: 'Trend Breakout · Long',
+    TrendBreakoutShort: 'Trend Breakout · Short'
   }
   return map[kind] || kind || '—'
 }
 
 function strategyClass(kind) {
   const value = String(kind || '')
+  if (value.includes('TrendBreakout')) return 'trend'
   if (value.includes('CascadeFlush')) return 'cascade'
   if (value.includes('CrowdedFade')) return 'crowded'
   if (value.includes('FailedRally')) return 'failedRally'
@@ -928,7 +936,7 @@ onUnmounted(() => {
         </nav>
       </div>
       <p class="lede">
-        Selective short stack on Binance USDT-M: Scalp, Failed Rally, Cascade Flush, Crowded Fade.
+        Binance USDT-M stack: Scalp, Failed Rally, Cascade, Crowded Fade, Trend Breakout 15m/1h.
       </p>
       <div class="worker-bar">
         <p class="worker-line" :class="{ ok: runtime.healthy && engineRunning, paused: !engineRunning }">
@@ -2503,6 +2511,11 @@ tbody tr.unread {
 .pill.crowded {
   color: #e9c46a;
   background: rgba(233, 196, 106, 0.16);
+}
+
+.pill.trend {
+  color: #90be6d;
+  background: rgba(144, 190, 109, 0.16);
 }
 
 .pill.squeeze {

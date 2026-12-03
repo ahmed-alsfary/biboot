@@ -107,6 +107,8 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
                 SignalKind.FailedRallyShort => "FAILED_RALLY_SHORT",
                 SignalKind.CascadeFlushShort => "CASCADE_FLUSH_SHORT",
                 SignalKind.CrowdedFadeShort => "CROWDED_FADE_SHORT",
+                SignalKind.TrendBreakoutLong => "TREND_BREAKOUT_LONG",
+                SignalKind.TrendBreakoutShort => "TREND_BREAKOUT_SHORT",
                 _ => soft.Regime
             };
             confidence = active.Tier.ToString();
@@ -127,7 +129,9 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
                          s.Kind == SignalKind.MomentumScalpShort ||
                          s.Kind == SignalKind.FailedRallyShort ||
                          s.Kind == SignalKind.CascadeFlushShort ||
-                         s.Kind == SignalKind.CrowdedFadeShort))
+                         s.Kind == SignalKind.CrowdedFadeShort ||
+                         s.Kind == SignalKind.TrendBreakoutLong ||
+                         s.Kind == SignalKind.TrendBreakoutShort))
             .OrderByDescending(s => s.CreatedAt)
             .Take(8)
             .Select(s => new
@@ -271,6 +275,62 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
         var (longConv, longNote) = _externalIntel.GetConviction(symbol, SignalSide.Long);
         var (shortConv, shortNote) = _externalIntel.GetConviction(symbol, SignalSide.Short);
 
+        var trendCfg = _radar.TrendBreakout;
+        var donchianPeriod = Math.Max(5, trendCfg.DonchianPeriod);
+        var sma15Period = Math.Max(5, trendCfg.TrendSmaPeriod);
+        var sma1hPeriod = Math.Max(0, trendCfg.TrendSma1hPeriod);
+        var need15m = Math.Max(donchianPeriod + 2, sma15Period + 2);
+        var candles15m = await db.Candles
+            .Where(c => c.Symbol == symbol && c.Interval == "15m" && c.IsClosed)
+            .OrderByDescending(c => c.OpenTime)
+            .Take(Math.Max(need15m + 5, 60))
+            .AsNoTracking()
+            .ToListAsync(ct);
+        candles15m.Reverse();
+
+        decimal donchianHigh = 0m, donchianLow = 0m, sma15 = 0m, atr15 = 0m, vol15 = 0m, chg15 = 0m;
+        var brokeHigh = false;
+        var brokeLow = false;
+        var trendUp15 = false;
+        var trendDown15 = false;
+        var hasTrendCtx = false;
+        if (candles15m.Count >= need15m)
+        {
+            var (dh, dl) = IndicatorCalculator.DonchianPrior(candles15m, donchianPeriod, excludeLast: true);
+            donchianHigh = dh;
+            donchianLow = dl;
+            sma15 = IndicatorCalculator.Sma(candles15m.Select(c => c.Close).ToList(), sma15Period);
+            atr15 = IndicatorCalculator.Atr(candles15m, 14);
+            vol15 = IndicatorCalculator.VolumeRatio(candles15m, Math.Min(20, candles15m.Count - 1));
+            chg15 = IndicatorCalculator.PriceChangePercent(candles15m[^1]);
+            var breakClose = candles15m[^1].Close;
+            brokeHigh = donchianHigh > 0 && breakClose > donchianHigh;
+            brokeLow = donchianLow > 0 && breakClose < donchianLow;
+            trendUp15 = sma15 > 0 && lastPrice > sma15;
+            trendDown15 = sma15 > 0 && lastPrice < sma15;
+            hasTrendCtx = true;
+        }
+
+        decimal sma1h = 0m;
+        var trendUp1h = true;
+        var trendDown1h = true;
+        if (sma1hPeriod > 0)
+        {
+            var candles1h = await db.Candles
+                .Where(c => c.Symbol == symbol && c.Interval == "1h" && c.IsClosed)
+                .OrderByDescending(c => c.OpenTime)
+                .Take(Math.Max(sma1hPeriod + 5, 40))
+                .AsNoTracking()
+                .ToListAsync(ct);
+            candles1h.Reverse();
+            if (candles1h.Count >= sma1hPeriod)
+            {
+                sma1h = IndicatorCalculator.Sma(candles1h.Select(c => c.Close).ToList(), sma1hPeriod);
+                trendUp1h = sma1h > 0 && lastPrice > sma1h;
+                trendDown1h = sma1h > 0 && lastPrice < sma1h;
+            }
+        }
+
         return new MarketSnapshot
         {
             Symbol = symbol,
@@ -295,6 +355,20 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
                 closedOrLatest,
                 Math.Min(30, closedOrLatest.Count),
                 TimeSpan.FromMinutes(1)),
+            DonchianHigh15m = donchianHigh,
+            DonchianLow15m = donchianLow,
+            Sma15m = sma15,
+            Sma1h = sma1h,
+            Atr15m = atr15,
+            VolumeRatio15m = vol15,
+            PriceChange15mPercent = chg15,
+            BrokeDonchianHigh15m = brokeHigh,
+            BrokeDonchianLow15m = brokeLow,
+            TrendUp15m = trendUp15,
+            TrendDown15m = trendDown15,
+            TrendUp1h = trendUp1h,
+            TrendDown1h = trendDown1h,
+            HasTrendBreakoutContext = hasTrendCtx,
             GlobalLongAccount = positioning?.GlobalLongAccount ?? 0m,
             GlobalLongShortRatio = positioning?.GlobalLongShortRatio ?? 0m,
             TopTraderLongShortRatio = positioning?.TopTraderLongShortRatio ?? 0m,

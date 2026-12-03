@@ -54,6 +54,11 @@ public sealed class SignalDetectionService
             results.Add(crowdedFade);
         }
 
+        if (TryBuildTrendBreakout(snapshot, options, out var trendBreakout))
+        {
+            results.Add(trendBreakout);
+        }
+
         return ResolveConflicts(results);
     }
 
@@ -773,6 +778,153 @@ public sealed class SignalDetectionService
         return true;
     }
 
+    private bool TryBuildTrendBreakout(MarketSnapshot s, RadarOptions options, out EvaluatedSignal signal)
+    {
+        signal = null!;
+        var cfg = options.TrendBreakout;
+        if (!cfg.Enabled || !s.HasTrendBreakoutContext)
+        {
+            return false;
+        }
+
+        if (cfg.MaxSpreadPercent > 0 && s.SpreadPercent > cfg.MaxSpreadPercent)
+        {
+            return false;
+        }
+
+        if (cfg.MinQuoteVolume24h > 0 && s.QuoteVolume24h > 0 && s.QuoteVolume24h < cfg.MinQuoteVolume24h)
+        {
+            return false;
+        }
+
+        if (s.VolumeRatio15m < cfg.MinVolumeRatio15m)
+        {
+            return false;
+        }
+
+        var longOk =
+            cfg.EnableLong &&
+            s.BrokeDonchianHigh15m &&
+            s.BtcChange1mPercent > cfg.BtcCrash1mPercent &&
+            (!cfg.RequireTrendFilter || (s.TrendUp15m && (cfg.TrendSma1hPeriod <= 0 || s.TrendUp1h)));
+
+        var shortOk =
+            cfg.EnableShort &&
+            s.BrokeDonchianLow15m &&
+            s.BtcChange1mPercent < cfg.BtcSpike1mPercent &&
+            (!cfg.RequireTrendFilter || (s.TrendDown15m && (cfg.TrendSma1hPeriod <= 0 || s.TrendDown1h)));
+
+        if (!longOk && !shortOk)
+        {
+            return false;
+        }
+
+        // Prefer the side that matches the breakout; if both (rare), use 15m direction.
+        var isLong = longOk && (!shortOk || s.PriceChange15mPercent >= 0m);
+
+        // Avoid chasing after an already extended breakout candle.
+        var channelEdge = isLong ? s.DonchianHigh15m : s.DonchianLow15m;
+        if (channelEdge > 0 && cfg.MaxExtensionFromBreakoutPercent > 0)
+        {
+            var extensionPct = Math.Abs(s.LastPrice - channelEdge) / channelEdge * 100m;
+            if (extensionPct > cfg.MaxExtensionFromBreakoutPercent)
+            {
+                return false;
+            }
+        }
+
+        var score = isLong ? _scoring.ScoreLong(s, options) : _scoring.ScoreShort(s, options);
+        score.PriceStructure = Math.Min(options.Scoring.PriceStructureMax, score.PriceStructure + 4);
+        if (s.VolumeRatio15m >= cfg.MinVolumeRatio15m * 1.4m)
+        {
+            score.VolumeAnomaly = Math.Min(options.Scoring.VolumeAnomalyMax, score.VolumeAnomaly + 3);
+        }
+
+        if ((isLong && s.TrendUp1h) || (!isLong && s.TrendDown1h))
+        {
+            score.MarketConfirmation = Math.Min(
+                options.Scoring.MarketConfirmationMax,
+                score.MarketConfirmation + 2);
+        }
+
+        if (score.Total < cfg.MinScore)
+        {
+            return false;
+        }
+
+        var tier = _scoring.Classify(score.Total, options.Scoring);
+        if (tier is SignalTier.Ignore or SignalTier.Watch)
+        {
+            return false;
+        }
+
+        var levels = BuildTrendBreakoutLevels(s, isLong, cfg);
+        signal = new EvaluatedSignal
+        {
+            Symbol = s.Symbol,
+            Side = isLong ? SignalSide.Long : SignalSide.Short,
+            Kind = isLong ? SignalKind.TrendBreakoutLong : SignalKind.TrendBreakoutShort,
+            Tier = tier,
+            Score = score,
+            Snapshot = s,
+            Entry = levels.Entry,
+            StopLoss = levels.StopLoss,
+            TakeProfit1 = levels.Tp1,
+            TakeProfit2 = levels.Tp2,
+            TakeProfit3 = levels.Tp3,
+            TimeStopMinutes = cfg.TimeStopMinutes,
+            Reason =
+                $"Trend breakout 15m · Donchian{(isLong ? " high" : " low")} · " +
+                $"SMA15m {s.Sma15m:0.####} · SMA1h {s.Sma1h:0.####} · " +
+                $"Vol15m {s.VolumeRatio15m:0.00}× · Δ15m {s.PriceChange15mPercent:0.00}%."
+        };
+        return true;
+    }
+
+    private static (decimal Entry, decimal StopLoss, decimal Tp1, decimal Tp2, decimal Tp3) BuildTrendBreakoutLevels(
+        MarketSnapshot s,
+        bool isLong,
+        TrendBreakoutOptions cfg)
+    {
+        var entry = s.LastPrice;
+        var atrBase = s.Atr15m > 0 ? s.Atr15m : s.Atr;
+        var atrStop = atrBase * cfg.AtrStopMultiplier;
+        var pctStop = entry * (cfg.StopPercent / 100m);
+        var riskDistance = Math.Max(atrStop, pctStop);
+
+        // Prefer structural invalidation beyond the opposite Donchian edge when tighter risk is too shallow.
+        if (isLong && s.DonchianLow15m > 0 && s.DonchianLow15m < entry)
+        {
+            riskDistance = Math.Max(riskDistance, entry - s.DonchianLow15m);
+        }
+        else if (!isLong && s.DonchianHigh15m > entry)
+        {
+            riskDistance = Math.Max(riskDistance, s.DonchianHigh15m - entry);
+        }
+
+        if (riskDistance <= 0)
+        {
+            riskDistance = entry * 0.018m;
+        }
+
+        if (isLong)
+        {
+            return (
+                entry,
+                entry - riskDistance,
+                entry + riskDistance * cfg.Tp1RMultiple,
+                entry + riskDistance * cfg.Tp2RMultiple,
+                entry + riskDistance * cfg.Tp3RMultiple);
+        }
+
+        return (
+            entry,
+            entry + riskDistance,
+            entry - riskDistance * cfg.Tp1RMultiple,
+            entry - riskDistance * cfg.Tp2RMultiple,
+            entry - riskDistance * cfg.Tp3RMultiple);
+    }
+
     private static IReadOnlyList<EvaluatedSignal> ResolveConflicts(List<EvaluatedSignal> signals)
     {
         if (signals.Count <= 1)
@@ -785,6 +937,7 @@ public sealed class SignalDetectionService
             SignalKind.CascadeFlushShort => 4,
             SignalKind.FailedRallyShort => 3,
             SignalKind.CrowdedFadeShort => 3,
+            SignalKind.TrendBreakoutLong or SignalKind.TrendBreakoutShort => 3,
             SignalKind.EarlyPump or SignalKind.EarlyDump => 2,
             SignalKind.ShortSqueeze or SignalKind.LongSqueeze => 2,
             SignalKind.MomentumScalpLong or SignalKind.MomentumScalpShort => 1,

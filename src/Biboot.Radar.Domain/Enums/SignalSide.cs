@@ -20,18 +20,28 @@ public enum SignalKind
     /// <summary>Ride a long-liquidation flush: price down + OI down + aggressive sells.</summary>
     CascadeFlushShort = 8,
     /// <summary>Fade crowded longs once funding is elevated and OI starts unwinding.</summary>
-    CrowdedFadeShort = 9
+    CrowdedFadeShort = 9,
+    /// <summary>Donchian/SMA trend breakout on 15m (with 1h trend filter).</summary>
+    TrendBreakoutLong = 10,
+    TrendBreakoutShort = 11
 }
 
 public static class LiveStrategyKinds
 {
+    /// <summary>EF-translatable list for SQL <c>IN (...)</c> filters.</summary>
+    public static readonly SignalKind[] Active =
+    [
+        SignalKind.MomentumScalpLong,
+        SignalKind.MomentumScalpShort,
+        SignalKind.FailedRallyShort,
+        SignalKind.CascadeFlushShort,
+        SignalKind.CrowdedFadeShort,
+        SignalKind.TrendBreakoutLong,
+        SignalKind.TrendBreakoutShort
+    ];
+
     /// <summary>Strategies currently allowed to emit alerts (pump/dump disabled).</summary>
-    public static bool IsActive(SignalKind kind) =>
-        kind is SignalKind.MomentumScalpLong
-            or SignalKind.MomentumScalpShort
-            or SignalKind.FailedRallyShort
-            or SignalKind.CascadeFlushShort
-            or SignalKind.CrowdedFadeShort;
+    public static bool IsActive(SignalKind kind) => Active.Contains(kind);
 }
 
 public enum SignalTier

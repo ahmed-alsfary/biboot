@@ -38,7 +38,7 @@ public sealed class MarketDataCollectorService : IMarketDataCollectorService
 
     public async Task CollectCandlesAsync(IReadOnlyList<string> symbols, CancellationToken ct)
     {
-        foreach (var interval in new[] { "1m", "5m", "15m" })
+        foreach (var interval in new[] { "1m", "5m", "15m", "1h" })
         {
             await Parallel.ForEachAsync(symbols, new ParallelOptions
             {
