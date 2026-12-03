@@ -8,3 +8,6 @@
 .vs/
 .idea/
 .DS_Store
+artifacts/logs/worker.log
+artifacts/logs/api.log
+*.log
