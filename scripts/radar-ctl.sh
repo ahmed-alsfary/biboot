@@ -112,14 +112,20 @@ cmd_stop() {
   echo "[$(ts)] Stopped (Postgres/Redis left running)."
 }
 
-detach_run() {
-  # macOS-friendly detach (no setsid). Runs cmd in a new session when possible.
-  if command -v setsid >/dev/null 2>&1; then
-    setsid "$@" </dev/null >/dev/null 2>&1 &
-  else
-    nohup "$@" </dev/null >/dev/null 2>&1 &
-  fi
-  echo $!
+# Fully detach so processes survive Cursor/agent shell teardown (macOS has no setsid).
+daemonize() {
+  local logfile="$1"
+  shift
+  perl -e '
+    use POSIX qw(setsid);
+    my $log = shift @ARGV;
+    POSIX::setsid();
+    if (fork()) { exit 0; }
+    open STDIN, "</dev/null" or exit 1;
+    open STDOUT, ">>", $log or exit 1;
+    open STDERR, ">&STDOUT" or exit 1;
+    exec @ARGV;
+  ' "$logfile" "$@"
 }
 
 start_api() {
@@ -130,14 +136,13 @@ start_api() {
   stop_port 5080
   (
     cd "$ROOT/src/Biboot.Radar.Api"
-    # Redirect inside env so detach_run's /dev/null does not swallow logs — use wrapper.
-    nohup env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
-      "$API_BIN" >>"$LOG_DIR/api.log" 2>&1 </dev/null &
-    echo $! >"$RUN_DIR/api.pid"
-    disown $! 2>/dev/null || true
+    daemonize "$LOG_DIR/api.log" \
+      env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5080 \
+      "$API_BIN"
   )
   for _ in $(seq 1 40); do
     if is_up api; then
+      port_pid 5080 >"$RUN_DIR/api.pid" || true
       echo "[$(ts)] API ready · $API_URL"
       return 0
     fi
@@ -156,13 +161,13 @@ start_worker() {
   sleep 0.5
   (
     cd "$ROOT/src/Biboot.Radar.Worker"
-    nohup env ASPNETCORE_ENVIRONMENT=Development \
-      "$WORKER_BIN" >>"$LOG_DIR/worker.log" 2>&1 </dev/null &
-    echo $! >"$RUN_DIR/worker.pid"
-    disown $! 2>/dev/null || true
+    daemonize "$LOG_DIR/worker.log" \
+      env ASPNETCORE_ENVIRONMENT=Development \
+      "$WORKER_BIN"
   )
   sleep 1
   if is_up worker; then
+    pgrep -f 'Biboot\.Radar\.Worker' | head -n1 >"$RUN_DIR/worker.pid" || true
     echo "[$(ts)] Worker ready"
     return 0
   fi
@@ -179,12 +184,12 @@ start_dash() {
   fi
   (
     cd "$ROOT/apps/dashboard"
-    nohup npm run dev -- --host 127.0.0.1 --port 5173 >>"$LOG_DIR/dashboard.log" 2>&1 </dev/null &
-    echo $! >"$RUN_DIR/dash.pid"
-    disown $! 2>/dev/null || true
+    daemonize "$LOG_DIR/dashboard.log" \
+      npm run dev -- --host 127.0.0.1 --port 5173
   )
   for _ in $(seq 1 40); do
     if is_up dash; then
+      port_pid 5173 >"$RUN_DIR/dash.pid" || true
       echo "[$(ts)] Dashboard ready · $DASH_URL"
       return 0
     fi

@@ -1,0 +1,294 @@
+{
+  "label": "VOL\u22651.5 + AGPro B+ + Daily WITH \u00b7 D3A-10-09",
+  "filters": {
+    "volMin": 1.5,
+    "agproMin": 70.0,
+    "dailyTrend": "WITH"
+  },
+  "manage": "D3A-10-09",
+  "capital": 3000.0,
+  "rejected": {
+    "vol": 1715,
+    "agpro": 350,
+    "daily": 73
+  },
+  "fixed": {
+    "trades": 164,
+    "wins": 129,
+    "losses": 33,
+    "winRate": 78.66,
+    "profitFactor": 5.575,
+    "pnlUsd": 1612.16,
+    "endEquity": 4612.16,
+    "avgR": 0.921,
+    "maxDrawdownUsd": 34.63,
+    "outcomes": {
+      "TRAIL": 116,
+      "SL": 33,
+      "TP": 13,
+      "BE": 2
+    },
+    "longs": 75,
+    "shorts": 89,
+    "expectancyUsd": 9.83
+  },
+  "compound": {
+    "endEquity": 5095.92,
+    "pnlTotal": 2095.92,
+    "maxDrawdownUsd": 42.73,
+    "maxConcurrentOpens": 12,
+    "months": [
+      {
+        "month": "2026-01",
+        "trades": 28,
+        "wins": 26,
+        "losses": 2,
+        "winRate": 92.9,
+        "pnlUsd": 392.18,
+        "avgNotional": 316.81,
+        "avgAgpro": 79.6,
+        "startEquity": 3000.0,
+        "endEquity": 3392.18,
+        "longs": 7,
+        "shorts": 21,
+        "outcomes": {
+          "SL": 2,
+          "TP": 4,
+          "TRAIL": 22
+        }
+      },
+      {
+        "month": "2026-02",
+        "trades": 19,
+        "wins": 14,
+        "losses": 5,
+        "winRate": 73.7,
+        "pnlUsd": 239.19,
+        "avgNotional": 356.55,
+        "avgAgpro": 76.9,
+        "startEquity": 3392.18,
+        "endEquity": 3631.37,
+        "longs": 2,
+        "shorts": 17,
+        "outcomes": {
+          "TRAIL": 11,
+          "TP": 3,
+          "SL": 5
+        }
+      },
+      {
+        "month": "2026-03",
+        "trades": 11,
+        "wins": 7,
+        "losses": 4,
+        "winRate": 63.6,
+        "pnlUsd": 57.23,
+        "avgNotional": 365.4,
+        "avgAgpro": 75.9,
+        "startEquity": 3631.37,
+        "endEquity": 3688.6,
+        "longs": 5,
+        "shorts": 6,
+        "outcomes": {
+          "SL": 4,
+          "TP": 1,
+          "TRAIL": 6
+        }
+      },
+      {
+        "month": "2026-04",
+        "trades": 17,
+        "wins": 12,
+        "losses": 5,
+        "winRate": 70.6,
+        "pnlUsd": 75.76,
+        "avgNotional": 370.81,
+        "avgAgpro": 79.6,
+        "startEquity": 3688.6,
+        "endEquity": 3764.36,
+        "longs": 12,
+        "shorts": 5,
+        "outcomes": {
+          "SL": 5,
+          "TRAIL": 12
+        }
+      },
+      {
+        "month": "2026-05",
+        "trades": 13,
+        "wins": 8,
+        "losses": 4,
+        "winRate": 61.5,
+        "pnlUsd": 85.1,
+        "avgNotional": 376.35,
+        "avgAgpro": 77.9,
+        "startEquity": 3764.36,
+        "endEquity": 3849.46,
+        "longs": 9,
+        "shorts": 4,
+        "outcomes": {
+          "BE": 1,
+          "SL": 4,
+          "TRAIL": 8
+        }
+      },
+      {
+        "month": "2026-06",
+        "trades": 13,
+        "wins": 10,
+        "losses": 2,
+        "winRate": 76.9,
+        "pnlUsd": 160.71,
+        "avgNotional": 392.33,
+        "avgAgpro": 76.9,
+        "startEquity": 3849.46,
+        "endEquity": 4010.17,
+        "longs": 6,
+        "shorts": 7,
+        "outcomes": {
+          "TRAIL": 9,
+          "SL": 2,
+          "BE": 1,
+          "TP": 1
+        }
+      },
+      {
+        "month": "2026-07",
+        "trades": 15,
+        "wins": 12,
+        "losses": 3,
+        "winRate": 80.0,
+        "pnlUsd": 103.84,
+        "avgNotional": 405.25,
+        "avgAgpro": 78.9,
+        "startEquity": 4010.17,
+        "endEquity": 4114.01,
+        "longs": 13,
+        "shorts": 2,
+        "outcomes": {
+          "TRAIL": 12,
+          "SL": 3
+        }
+      },
+      {
+        "month": "2026-08",
+        "trades": 6,
+        "wins": 6,
+        "losses": 0,
+        "winRate": 100.0,
+        "pnlUsd": 148.33,
+        "avgNotional": 417.91,
+        "avgAgpro": 80.4,
+        "startEquity": 4114.01,
+        "endEquity": 4262.34,
+        "longs": 3,
+        "shorts": 3,
+        "outcomes": {
+          "TRAIL": 5,
+          "TP": 1
+        }
+      },
+      {
+        "month": "2026-09",
+        "trades": 15,
+        "wins": 13,
+        "losses": 2,
+        "winRate": 86.7,
+        "pnlUsd": 258.36,
+        "avgNotional": 439.82,
+        "avgAgpro": 77.1,
+        "startEquity": 4262.34,
+        "endEquity": 4520.71,
+        "longs": 11,
+        "shorts": 4,
+        "outcomes": {
+          "TRAIL": 12,
+          "SL": 2,
+          "TP": 1
+        }
+      },
+      {
+        "month": "2026-10",
+        "trades": 8,
+        "wins": 6,
+        "losses": 2,
+        "winRate": 75.0,
+        "pnlUsd": 76.82,
+        "avgNotional": 455.65,
+        "avgAgpro": 80.6,
+        "startEquity": 4520.71,
+        "endEquity": 4597.52,
+        "longs": 5,
+        "shorts": 3,
+        "outcomes": {
+          "TRAIL": 6,
+          "SL": 2
+        }
+      },
+      {
+        "month": "2026-11",
+        "trades": 11,
+        "wins": 8,
+        "losses": 3,
+        "winRate": 72.7,
+        "pnlUsd": 230.76,
+        "avgNotional": 469.35,
+        "avgAgpro": 77.0,
+        "startEquity": 4597.52,
+        "endEquity": 4828.29,
+        "longs": 1,
+        "shorts": 10,
+        "outcomes": {
+          "SL": 3,
+          "TRAIL": 7,
+          "TP": 1
+        }
+      },
+      {
+        "month": "2026-12",
+        "trades": 8,
+        "wins": 7,
+        "losses": 1,
+        "winRate": 87.5,
+        "pnlUsd": 267.63,
+        "avgNotional": 491.55,
+        "avgAgpro": 79.7,
+        "startEquity": 4828.29,
+        "endEquity": 5095.92,
+        "longs": 1,
+        "shorts": 7,
+        "outcomes": {
+          "TRAIL": 6,
+          "TP": 1,
+          "SL": 1
+        }
+      }
+    ],
+    "aggregateLikeFixed": {
+      "trades": 164,
+      "wins": 129,
+      "losses": 33,
+      "winRate": 78.66,
+      "profitFactor": 5.544,
+      "pnlUsd": 2095.92,
+      "endEquity": 5095.92,
+      "avgR": 0.921,
+      "maxDrawdownUsd": 42.73,
+      "outcomes": {
+        "SL": 33,
+        "TP": 13,
+        "TRAIL": 116,
+        "BE": 2
+      },
+      "longs": 75,
+      "shorts": 89,
+      "expectancyUsd": 12.78
+    }
+  },
+  "compareBase": {
+    "fixedPnl": 8367.61,
+    "fixedWR": 61.0,
+    "compoundEnd": 41920.03
+  },
+  "updatedAt": "2026-12-10T17:17:40.822462+00:00"
+}

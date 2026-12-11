@@ -2,7 +2,7 @@ using Biboot.Radar.Domain.Enums;
 
 namespace Biboot.Radar.Domain.Scoring;
 
-public sealed class MarketSnapshot
+public sealed record MarketSnapshot
 {
     public string Symbol { get; init; } = string.Empty;
     public decimal LastPrice { get; init; }
@@ -13,10 +13,13 @@ public sealed class MarketSnapshot
     public decimal TakerBuyRatio { get; init; }
     public decimal PriceChange1mPercent { get; init; }
     public decimal PriceChange5mPercent { get; init; }
+    public decimal PriceChange24hPercent { get; init; }
     public decimal OpenInterestChange5mPercent { get; init; }
     public decimal TradeCountRatio { get; init; }
     public decimal FundingRate { get; init; }
     public decimal BtcChange1mPercent { get; init; }
+    /// <summary>BTC closed 5m change % (kill-switch input).</summary>
+    public decimal BtcChange5mPercent { get; init; }
     public decimal Atr { get; init; }
     public decimal SwingHigh { get; init; }
     public decimal SwingLow { get; init; }
@@ -39,6 +42,20 @@ public sealed class MarketSnapshot
     public bool TrendUp1h { get; init; }
     public bool TrendDown1h { get; init; }
     public bool HasTrendBreakoutContext { get; init; }
+
+    // 5m range mean-reversion context
+    public decimal BbUpper5m { get; init; }
+    public decimal BbLower5m { get; init; }
+    public decimal BbMid5m { get; init; }
+    public decimal Rsi5m { get; init; }
+    public decimal Adx5m { get; init; }
+    public decimal Atr5m { get; init; }
+    public bool HasRangeMeanReversionContext { get; init; }
+
+    // 15m trend-pullback extras (EMA/RSI; reuses TrendUp1h + Donchian flags)
+    public decimal Ema20_15m { get; init; }
+    public decimal Rsi15m { get; init; }
+    public bool HasTrendPullbackContext { get; init; }
 
     // Positioning / crowding (0 when unknown)
     public decimal GlobalLongAccount { get; init; }

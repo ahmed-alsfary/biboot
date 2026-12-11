@@ -14,7 +14,7 @@ public sealed class TradingOptions
     public string TestnetRestBaseUrl { get; set; } = "https://testnet.binancefuture.com";
 
     public int DefaultLeverage { get; set; } = 6;
-    public decimal RiskPercentPerTrade { get; set; } = 0.5m;
+    public decimal RiskPercentPerTrade { get; set; } = 2.5m;
     public decimal MaxNotionalUsdt { get; set; } = 250m;
     public bool PreferIsolatedMargin { get; set; } = true;
 
@@ -32,10 +32,13 @@ public sealed class TradingOptions
 
     /// <summary>
     /// After TP1: move SL into profit by this % of entry (covers open+close fees, slippage, funding).
-    /// Default 0.20% ≈ ~0.08% round-trip taker + buffer.
+    /// Attempt 5 FlowPressure: disabled (no BE move).
     /// </summary>
     public decimal BreakevenFeeBufferPct { get; set; } = 0.20m;
 
     /// <summary>Extra ticks beyond the fee buffer so BE stop is not rejected as immediate-trigger.</summary>
     public int BreakevenExtraTicks { get; set; } = 3;
+
+    /// <summary>When false, never move SL to breakeven after TP1 (protocol attempt 5).</summary>
+    public bool MoveStopToBreakevenAfterTp1 { get; set; } = false;
 }

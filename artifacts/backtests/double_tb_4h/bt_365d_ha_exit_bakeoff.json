@@ -1,0 +1,580 @@
+{
+  "label": "HA exit bakeoff",
+  "entries": 164,
+  "current": {
+    "trades": 164,
+    "wins": 129,
+    "winRate": 78.66,
+    "profitFactor": 5.575,
+    "pnlUsd": 1612.16,
+    "endEquity": 4612.16,
+    "avgR": 0.921,
+    "maxDrawdownUsd": 34.63,
+    "avgHold": 5.4,
+    "outcomes": {
+      "TRAIL": 116,
+      "SL": 33,
+      "TP": 13,
+      "BE": 2
+    },
+    "expectancyUsd": 9.83,
+    "name": "CUR_D3A10-09",
+    "spec": {
+      "armR": 1.0,
+      "atrMult": 0.9,
+      "hardTp": "pat2.5",
+      "scaleFrac": 0.0,
+      "scaleR": 1.5
+    }
+  },
+  "best": {
+    "trades": 164,
+    "wins": 129,
+    "winRate": 78.66,
+    "profitFactor": 5.575,
+    "pnlUsd": 1612.16,
+    "endEquity": 4612.16,
+    "avgR": 0.921,
+    "maxDrawdownUsd": 34.63,
+    "avgHold": 5.4,
+    "outcomes": {
+      "TRAIL": 116,
+      "SL": 33,
+      "TP": 13,
+      "BE": 2
+    },
+    "expectancyUsd": 9.83,
+    "name": "CUR_D3A10-09",
+    "spec": {
+      "armR": 1.0,
+      "atrMult": 0.9,
+      "hardTp": "pat2.5",
+      "scaleFrac": 0.0,
+      "scaleR": 1.5
+    }
+  },
+  "results": [
+    {
+      "trades": 164,
+      "wins": 129,
+      "winRate": 78.66,
+      "profitFactor": 5.575,
+      "pnlUsd": 1612.16,
+      "endEquity": 4612.16,
+      "avgR": 0.921,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 5.4,
+      "outcomes": {
+        "TRAIL": 116,
+        "SL": 33,
+        "TP": 13,
+        "BE": 2
+      },
+      "expectancyUsd": 9.83,
+      "name": "CUR_D3A10-09",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 0.9,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 111,
+      "winRate": 67.68,
+      "profitFactor": 5.538,
+      "pnlUsd": 1598.99,
+      "endEquity": 4598.99,
+      "avgR": 0.912,
+      "maxDrawdownUsd": 37.65,
+      "avgHold": 6.68,
+      "outcomes": {
+        "TRAIL": 91,
+        "SL": 33,
+        "BE": 20,
+        "TP": 20
+      },
+      "expectancyUsd": 9.75,
+      "name": "ARM10_ATR15",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.5,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 122,
+      "winRate": 74.39,
+      "profitFactor": 5.499,
+      "pnlUsd": 1585.31,
+      "endEquity": 4585.31,
+      "avgR": 0.906,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 6.01,
+      "outcomes": {
+        "TRAIL": 105,
+        "SL": 33,
+        "TP": 17,
+        "BE": 9
+      },
+      "expectancyUsd": 9.666,
+      "name": "ARM10_ATR12",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.2,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 97,
+      "winRate": 59.15,
+      "profitFactor": 3.349,
+      "pnlUsd": 1580.02,
+      "endEquity": 4580.02,
+      "avgR": 0.918,
+      "maxDrawdownUsd": 138.71,
+      "avgHold": 9.76,
+      "outcomes": {
+        "SL": 62,
+        "TRAIL": 76,
+        "TP": 21,
+        "BE": 5
+      },
+      "expectancyUsd": 9.634,
+      "name": "ARM15_ATR15",
+      "spec": {
+        "armR": 1.5,
+        "atrMult": 1.5,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 122,
+      "winRate": 74.39,
+      "profitFactor": 5.403,
+      "pnlUsd": 1551.54,
+      "endEquity": 4551.54,
+      "avgR": 0.888,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 6.13,
+      "outcomes": {
+        "TRAIL": 118,
+        "SL": 33,
+        "BE": 9,
+        "TP": 4
+      },
+      "expectancyUsd": 9.461,
+      "name": "ARM10_ATR12_TP35",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.2,
+        "hardTp": "pat3.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 111,
+      "winRate": 67.68,
+      "profitFactor": 5.344,
+      "pnlUsd": 1530.61,
+      "endEquity": 4530.61,
+      "avgR": 0.876,
+      "maxDrawdownUsd": 43.89,
+      "avgHold": 6.92,
+      "outcomes": {
+        "TRAIL": 111,
+        "SL": 33,
+        "BE": 20
+      },
+      "expectancyUsd": 9.333,
+      "name": "ARM10_ATR15_NOTP",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.5,
+        "hardTp": "none",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 116,
+      "winRate": 70.73,
+      "profitFactor": 4.067,
+      "pnlUsd": 1529.39,
+      "endEquity": 4529.39,
+      "avgR": 0.881,
+      "maxDrawdownUsd": 68.48,
+      "avgHold": 7.27,
+      "outcomes": {
+        "TRAIL": 99,
+        "SL": 46,
+        "TP": 17,
+        "BE": 2
+      },
+      "expectancyUsd": 9.326,
+      "name": "ARM12_ATR12",
+      "spec": {
+        "armR": 1.2,
+        "atrMult": 1.2,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 111,
+      "winRate": 67.68,
+      "profitFactor": 5.318,
+      "pnlUsd": 1521.53,
+      "endEquity": 4521.53,
+      "avgR": 0.869,
+      "maxDrawdownUsd": 43.89,
+      "avgHold": 6.84,
+      "outcomes": {
+        "TRAIL": 106,
+        "SL": 33,
+        "BE": 20,
+        "TP": 5
+      },
+      "expectancyUsd": 9.278,
+      "name": "ARM10_ATR15_TP35",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.5,
+        "hardTp": "pat3.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 111,
+      "winRate": 67.68,
+      "profitFactor": 5.301,
+      "pnlUsd": 1515.45,
+      "endEquity": 4515.45,
+      "avgR": 0.867,
+      "maxDrawdownUsd": 43.89,
+      "avgHold": 6.9,
+      "outcomes": {
+        "TRAIL": 109,
+        "SL": 33,
+        "BE": 20,
+        "TP": 2
+      },
+      "expectancyUsd": 9.241,
+      "name": "ARM10_ATR15_TP45",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.5,
+        "hardTp": "pat4.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 98,
+      "winRate": 59.76,
+      "profitFactor": 5.244,
+      "pnlUsd": 1495.42,
+      "endEquity": 4495.42,
+      "avgR": 0.854,
+      "maxDrawdownUsd": 55.58,
+      "avgHold": 8.18,
+      "outcomes": {
+        "TRAIL": 77,
+        "BE": 33,
+        "SL": 33,
+        "TP": 21
+      },
+      "expectancyUsd": 9.118,
+      "name": "ARM10_ATR20",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 2.0,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 127,
+      "winRate": 77.44,
+      "profitFactor": 5.2,
+      "pnlUsd": 1479.84,
+      "endEquity": 4479.84,
+      "avgR": 0.846,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 5.6,
+      "outcomes": {
+        "TRAIL": 126,
+        "SL": 33,
+        "BE": 4,
+        "TP": 1
+      },
+      "expectancyUsd": 9.023,
+      "name": "ARM10_ATR10_TP35",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.0,
+        "hardTp": "pat3.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 108,
+      "winRate": 65.85,
+      "profitFactor": 3.958,
+      "pnlUsd": 1474.85,
+      "endEquity": 4474.85,
+      "avgR": 0.85,
+      "maxDrawdownUsd": 101.7,
+      "avgHold": 8.16,
+      "outcomes": {
+        "TRAIL": 108,
+        "SL": 46,
+        "BE": 10
+      },
+      "expectancyUsd": 8.993,
+      "name": "ARM12_ATR15_NOTP",
+      "spec": {
+        "armR": 1.2,
+        "atrMult": 1.5,
+        "hardTp": "none",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 111,
+      "winRate": 67.68,
+      "profitFactor": 5.149,
+      "pnlUsd": 1462.06,
+      "endEquity": 4462.06,
+      "avgR": 0.836,
+      "maxDrawdownUsd": 43.89,
+      "avgHold": 6.6,
+      "outcomes": {
+        "TRAIL": 86,
+        "TP": 25,
+        "SL": 33,
+        "BE": 20
+      },
+      "expectancyUsd": 8.915,
+      "name": "ARM10_ATR15_R4",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.5,
+        "hardTp": "r4",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 108,
+      "winRate": 65.85,
+      "profitFactor": 5.66,
+      "pnlUsd": 1437.98,
+      "endEquity": 4437.98,
+      "avgR": 0.822,
+      "maxDrawdownUsd": 43.89,
+      "avgHold": 5.96,
+      "outcomes": {
+        "TRAIL": 103,
+        "SL": 29,
+        "BE": 27,
+        "TP": 5
+      },
+      "expectancyUsd": 8.768,
+      "name": "ARM08_ATR15_TP35",
+      "spec": {
+        "armR": 0.8,
+        "atrMult": 1.5,
+        "hardTp": "pat3.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 82,
+      "winRate": 50.0,
+      "profitFactor": 2.569,
+      "pnlUsd": 1386.51,
+      "endEquity": 4386.51,
+      "avgR": 0.823,
+      "maxDrawdownUsd": 239.92,
+      "avgHold": 13.34,
+      "outcomes": {
+        "SL": 81,
+        "TRAIL": 57,
+        "TP": 25,
+        "BE": 1
+      },
+      "expectancyUsd": 8.454,
+      "name": "ARM20_ATR15",
+      "spec": {
+        "armR": 2.0,
+        "atrMult": 1.5,
+        "hardTp": "pat2.5",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 122,
+      "winRate": 74.39,
+      "profitFactor": 4.815,
+      "pnlUsd": 1344.43,
+      "endEquity": 4344.43,
+      "avgR": 0.768,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 5.74,
+      "outcomes": {
+        "TRAIL": 92,
+        "TP": 30,
+        "SL": 33,
+        "BE": 9
+      },
+      "expectancyUsd": 8.198,
+      "name": "ARM10_ATR12_R3",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.2,
+        "hardTp": "r3",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 124,
+      "winRate": 75.61,
+      "profitFactor": 4.753,
+      "pnlUsd": 1322.36,
+      "endEquity": 4322.36,
+      "avgR": 0.757,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 6.13,
+      "outcomes": {
+        "TRAIL": 15,
+        "P1_TRAIL": 103,
+        "SL": 33,
+        "BE": 7,
+        "P1_TP": 4,
+        "P1_BE": 2
+      },
+      "expectancyUsd": 8.063,
+      "name": "SCALE50@12_ATR12_TP35",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.2,
+        "hardTp": "pat3.5",
+        "scaleFrac": 0.5,
+        "scaleR": 1.2
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 114,
+      "winRate": 69.51,
+      "profitFactor": 4.728,
+      "pnlUsd": 1313.53,
+      "endEquity": 4313.53,
+      "avgR": 0.75,
+      "maxDrawdownUsd": 34.63,
+      "avgHold": 6.92,
+      "outcomes": {
+        "TRAIL": 32,
+        "P1_TRAIL": 79,
+        "SL": 33,
+        "BE": 17,
+        "P1_BE": 3
+      },
+      "expectancyUsd": 8.009,
+      "name": "SCALE50@15_ATR15_NOTP",
+      "spec": {
+        "armR": 1.0,
+        "atrMult": 1.5,
+        "hardTp": "none",
+        "scaleFrac": 0.5,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 91,
+      "winRate": 55.49,
+      "profitFactor": 2.851,
+      "pnlUsd": 1245.32,
+      "endEquity": 4245.32,
+      "avgR": 0.729,
+      "maxDrawdownUsd": 196.13,
+      "avgHold": 11.59,
+      "outcomes": {
+        "SL": 62,
+        "TRAIL": 91,
+        "BE": 11
+      },
+      "expectancyUsd": 7.593,
+      "name": "ARM15_ATR20_NOTP",
+      "spec": {
+        "armR": 1.5,
+        "atrMult": 2.0,
+        "hardTp": "none",
+        "scaleFrac": 0.0,
+        "scaleR": 1.5
+      }
+    },
+    {
+      "trades": 164,
+      "wins": 94,
+      "winRate": 57.32,
+      "profitFactor": 2.647,
+      "pnlUsd": 1107.86,
+      "endEquity": 4107.86,
+      "avgR": 0.648,
+      "maxDrawdownUsd": 145.59,
+      "avgHold": 11.59,
+      "outcomes": {
+        "SL": 62,
+        "P1_TRAIL": 70,
+        "TRAIL": 21,
+        "BE": 8,
+        "P1_BE": 3
+      },
+      "expectancyUsd": 6.755,
+      "name": "SCALE50@20_ATR20_NOTP",
+      "spec": {
+        "armR": 1.5,
+        "atrMult": 2.0,
+        "hardTp": "none",
+        "scaleFrac": 0.5,
+        "scaleR": 2.0
+      }
+    }
+  ],
+  "updatedAt": "2026-12-10T17:23:31.709371+00:00"
+}

@@ -38,6 +38,11 @@ public sealed class BinanceRestClient : IBinanceRestClient
         PropertyNameCaseInsensitive = true
     };
 
+    /// <summary>Process-wide gate so Worker + backtest cannot stampede Binance.</summary>
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+    private static DateTimeOffset _nextAllowed = DateTimeOffset.MinValue;
+    private static readonly TimeSpan MinSpacing = TimeSpan.FromMilliseconds(400);
+
     private readonly HttpClient _http;
     private readonly BinanceOptions _options;
     private readonly ILogger<BinanceRestClient> _logger;
@@ -54,9 +59,81 @@ public sealed class BinanceRestClient : IBinanceRestClient
         }
     }
 
+    private async Task WaitTurnAsync(CancellationToken ct)
+    {
+        await Gate.WaitAsync(ct);
+        try
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (_nextAllowed > now)
+            {
+                await Task.Delay(_nextAllowed - now, ct);
+            }
+
+            _nextAllowed = DateTimeOffset.UtcNow + MinSpacing;
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private void CoolDown(TimeSpan wait)
+    {
+        var until = DateTimeOffset.UtcNow + wait;
+        if (until > _nextAllowed)
+        {
+            _nextAllowed = until;
+        }
+    }
+
+    private async Task<HttpResponseMessage> GetThrottledAsync(string path, CancellationToken ct)
+    {
+        await WaitTurnAsync(ct);
+        var response = await _http.GetAsync(path, ct);
+        if ((int)response.StatusCode is 418 or 429)
+        {
+            await ApplyBanFromBodyAsync(response, ct);
+        }
+
+        return response;
+    }
+
+    private async Task ApplyBanFromBodyAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            // "IP banned until 1796562535855"
+            var idx = body.IndexOf("banned until", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                var digits = new string(body.Skip(idx).SkipWhile(c => !char.IsDigit(c)).TakeWhile(char.IsDigit).ToArray());
+                if (long.TryParse(digits, out var untilMs) && untilMs > 1_000_000_000_000L)
+                {
+                    var until = DateTimeOffset.FromUnixTimeMilliseconds(untilMs).AddSeconds(3);
+                    var wait = until - DateTimeOffset.UtcNow;
+                    if (wait > TimeSpan.Zero)
+                    {
+                        CoolDown(wait);
+                        _logger.LogWarning("Binance IP ban until {Until} UTC ({Wait:0}s)", until, wait.TotalSeconds);
+                    }
+
+                    return;
+                }
+            }
+        }
+        catch
+        {
+            // ignore parse errors
+        }
+
+        CoolDown(TimeSpan.FromSeconds(60));
+    }
+
     public async Task<IReadOnlyList<ExchangeSymbol>> GetUsdtPerpetualsAsync(CancellationToken ct)
     {
-        var info = await _http.GetFromJsonAsync<ExchangeInfoResponse>("fapi/v1/exchangeInfo", JsonOptions, ct)
+        var info = await GetJsonWithRetryAsync<ExchangeInfoResponse>("fapi/v1/exchangeInfo", ct)
                    ?? new ExchangeInfoResponse();
 
         return info.Symbols
@@ -69,8 +146,31 @@ public sealed class BinanceRestClient : IBinanceRestClient
 
     public async Task<IReadOnlyList<Ticker24h>> Get24hTickersAsync(CancellationToken ct)
     {
-        var tickers = await _http.GetFromJsonAsync<List<Ticker24h>>("fapi/v1/ticker/24hr", JsonOptions, ct);
+        var tickers = await GetJsonWithRetryAsync<List<Ticker24h>>("fapi/v1/ticker/24hr", ct);
         return tickers ?? [];
+    }
+
+    private async Task<T?> GetJsonWithRetryAsync<T>(string path, CancellationToken ct, int maxAttempts = 8)
+    {
+        for (var attempt = 1; attempt <= maxAttempts; attempt++)
+        {
+            ct.ThrowIfCancellationRequested();
+            using var response = await GetThrottledAsync(path, ct);
+            if ((int)response.StatusCode is 418 or 429)
+            {
+                var wait = TimeSpan.FromSeconds(Math.Min(120, 15 * attempt));
+                CoolDown(wait);
+                _logger.LogWarning("Binance {Status} on {Path} — cooldown {Wait}s ({Attempt}/{Max})",
+                    (int)response.StatusCode, path, wait.TotalSeconds, attempt, maxAttempts);
+                await Task.Delay(wait, ct);
+                continue;
+            }
+
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadFromJsonAsync<T>(JsonOptions, ct);
+        }
+
+        throw new HttpRequestException($"Binance rate-limited after {maxAttempts} attempts: {path}");
     }
 
     public async Task<OrderBookDepth?> GetDepthAsync(string symbol, CancellationToken ct)
@@ -91,7 +191,14 @@ public sealed class BinanceRestClient : IBinanceRestClient
 
     public async Task<IReadOnlyList<CandleBar>> GetKlinesAsync(string symbol, string interval, int limit, CancellationToken ct)
     {
-        using var response = await _http.GetAsync($"fapi/v1/klines?symbol={symbol}&interval={interval}&limit={limit}", ct);
+        using var response = await GetThrottledAsync(
+            $"fapi/v1/klines?symbol={symbol}&interval={interval}&limit={limit}", ct);
+        if ((int)response.StatusCode is 418 or 429)
+        {
+            CoolDown(TimeSpan.FromSeconds(45));
+            response.EnsureSuccessStatusCode();
+        }
+
         response.EnsureSuccessStatusCode();
         return await ParseKlinesAsync(symbol, interval, response, ct);
     }
@@ -107,16 +214,27 @@ public sealed class BinanceRestClient : IBinanceRestClient
         var cursor = start.ToUnixTimeMilliseconds();
         var endMs = end.ToUnixTimeMilliseconds();
         var all = new List<CandleBar>();
+        var rateHits = 0;
 
         while (cursor < endMs)
         {
             ct.ThrowIfCancellationRequested();
-            using var response = await _http.GetAsync(
+            using var response = await GetThrottledAsync(
                 $"fapi/v1/klines?symbol={symbol}&interval={interval}&startTime={cursor}&endTime={endMs}&limit=1500",
                 ct);
             if ((int)response.StatusCode is 418 or 429)
             {
-                await Task.Delay(TimeSpan.FromSeconds(8), ct);
+                rateHits++;
+                var wait = TimeSpan.FromSeconds(Math.Min(120, 20 * rateHits));
+                CoolDown(wait);
+                _logger.LogWarning("Binance {Code} klines {Symbol} — wait {Wait}s",
+                    (int)response.StatusCode, symbol, wait.TotalSeconds);
+                if (rateHits >= 8)
+                {
+                    break;
+                }
+
+                await Task.Delay(wait, ct);
                 continue;
             }
 
@@ -125,6 +243,7 @@ public sealed class BinanceRestClient : IBinanceRestClient
                 break;
             }
 
+            rateHits = 0;
             var chunk = await ParseKlinesAsync(symbol, interval, response, ct);
             if (chunk.Count == 0)
             {
@@ -144,8 +263,6 @@ public sealed class BinanceRestClient : IBinanceRestClient
             {
                 break;
             }
-
-            await Task.Delay(120, ct);
         }
 
         return all
@@ -172,7 +289,7 @@ public sealed class BinanceRestClient : IBinanceRestClient
         {
             ct.ThrowIfCancellationRequested();
             var chunkEnd = Math.Min(cursor + periodMs * 480, endMs);
-            using var response = await _http.GetAsync(
+            using var response = await GetThrottledAsync(
                 $"futures/data/openInterestHist?symbol={symbol}&period={period}&startTime={cursor}&endTime={chunkEnd}&limit=500",
                 ct);
             if ((int)response.StatusCode is 400 or 404)
@@ -183,7 +300,8 @@ public sealed class BinanceRestClient : IBinanceRestClient
 
             if ((int)response.StatusCode is 418 or 429)
             {
-                await Task.Delay(TimeSpan.FromSeconds(8), ct);
+                CoolDown(TimeSpan.FromSeconds(45));
+                await Task.Delay(TimeSpan.FromSeconds(45), ct);
                 continue;
             }
 
@@ -197,7 +315,6 @@ public sealed class BinanceRestClient : IBinanceRestClient
             if (rows.Count == 0)
             {
                 cursor = chunkEnd + periodMs;
-                await Task.Delay(100, ct);
                 continue;
             }
 
@@ -223,8 +340,6 @@ public sealed class BinanceRestClient : IBinanceRestClient
             {
                 break;
             }
-
-            await Task.Delay(100, ct);
         }
 
         return all

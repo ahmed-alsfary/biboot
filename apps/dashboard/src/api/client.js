@@ -1,7 +1,9 @@
 const API_BASE = import.meta.env.VITE_API_BASE || ''
 
-async function getJson(path) {
-  const response = await fetch(`${API_BASE}${path}`)
+async function getJson(path, { cache = 'default' } = {}) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    cache: cache === 'no-store' ? 'no-store' : undefined
+  })
   if (!response.ok) {
     throw new Error(`API ${response.status}`)
   }
@@ -60,6 +62,71 @@ export function fetchSymbolAnalysis(symbol) {
   return getJson(`/api/universe/${encodeURIComponent(symbol)}/analysis`)
 }
 
+export function fetchCoinLab(symbol) {
+  return getJson(`/api/coin/${encodeURIComponent(symbol)}/lab`)
+}
+
+export function fetchCoinCandles(symbol, interval = '15m', limit = 160) {
+  const params = new URLSearchParams({
+    interval: String(interval),
+    limit: String(limit)
+  })
+  return getJson(`/api/coin/${encodeURIComponent(symbol)}/candles?${params}`)
+}
+
+export function fetchTardisList() {
+  return getJson('/api/tardis', { cache: 'no-store' })
+}
+
+export function fetchTardisHeatmap(symbol, date, { live = false } = {}) {
+  const params = new URLSearchParams()
+  if (date) params.set('date', String(date))
+  if (live) params.set('_', String(Date.now()))
+  const q = params.toString()
+  return getJson(`/api/tardis/${encodeURIComponent(symbol)}/heatmap${q ? `?${q}` : ''}`, {
+    cache: 'no-store'
+  })
+}
+
+export function fetchTardisCandles(symbol, date, { live = false } = {}) {
+  const params = new URLSearchParams()
+  if (date) params.set('date', String(date))
+  if (live) params.set('_', String(Date.now()))
+  const q = params.toString()
+  return getJson(`/api/tardis/${encodeURIComponent(symbol)}/candles${q ? `?${q}` : ''}`, {
+    cache: 'no-store'
+  })
+}
+
+export function fetchWallScalp(symbol, date) {
+  const params = new URLSearchParams()
+  if (date) params.set('date', String(date))
+  const q = params.toString()
+  return getJson(`/api/tardis/${encodeURIComponent(symbol)}/wall-scalp${q ? `?${q}` : ''}`, {
+    cache: 'no-store'
+  })
+}
+
+/** Paper-only Magnet S2 index (no live orders). Prefers live bot when running. */
+export function fetchMagnetPaperIndex() {
+  return getJson('/api/paper/magnet', { cache: 'no-store' })
+}
+
+/** Live paper Magnet state (running bot). */
+export function fetchMagnetLive() {
+  return getJson('/api/paper/magnet/live', { cache: 'no-store' })
+}
+
+/** Paper-only Magnet S2 detail for one symbol/day (or LIVE). */
+export function fetchMagnetPaperRun(symbol, date) {
+  const params = new URLSearchParams()
+  if (date) params.set('date', String(date))
+  const q = params.toString()
+  return getJson(`/api/paper/magnet/${encodeURIComponent(symbol)}${q ? `?${q}` : ''}`, {
+    cache: 'no-store'
+  })
+}
+
 export function fetchNotifications(limit = 100, unreadOnly = false) {
   const params = new URLSearchParams({ limit: String(limit) })
   if (unreadOnly) params.set('unreadOnly', 'true')
@@ -108,6 +175,14 @@ export function fetchBacktestFilters() {
 
 export function runBacktest(payload) {
   return postJson('/api/backtest/run', payload)
+}
+
+export function fetchCandleCacheStatus() {
+  return getJson('/api/backtest/cache/status')
+}
+
+export function startCandleCacheDownload(payload) {
+  return postJson('/api/backtest/cache/download', payload || { days: 365, interval: '5m', workers: 3, resume: true })
 }
 
 export function fetchTradingStatus() {

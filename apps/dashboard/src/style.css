@@ -41,7 +41,18 @@ button {
 }
 
 #app {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 16px 20px 32px;
+}
+
+.radar {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 28px 20px 48px;
+}
+
+.radar.lab-full {
+  max-width: none;
+  width: 100%;
 }

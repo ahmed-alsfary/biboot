@@ -60,18 +60,27 @@ public sealed class SignalScanService : ISignalScanService
         var db = scope.ServiceProvider.GetRequiredService<RadarDbContext>();
 
         var btcChange = await GetBtcChange1mAsync(db, ct);
+        var btcChange5m = await GetBtcChange5mAsync(db, ct);
         var evaluated = new List<EvaluatedSignal>();
         var period = _radar.Detection.IndicatorSmaPeriod;
         var snapshotOk = 0;
         var snapshotSkip = 0;
         var scanErrors = 0;
 
+        // Kill switch: BTC +1% on closed 5m → no new FlowPressure entries this scan.
+        var btcKill = btcChange5m >= _radar.FlowPressure.BtcKill5mPercent;
+
         foreach (var symbol in symbols)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                var snapshot = await BuildSnapshotAsync(db, symbol, btcChange, period, ct);
+                if (btcKill)
+                {
+                    break;
+                }
+
+                var snapshot = await BuildSnapshotAsync(db, symbol, btcChange, btcChange5m, period, ct);
                 if (snapshot is null)
                 {
                     snapshotSkip++;
@@ -115,7 +124,11 @@ public sealed class SignalScanService : ISignalScanService
         var entities = new List<RadarSignal>();
         var alertQueue = new List<(RadarSignal Entity, EvaluatedSignal Signal)>();
         var cooldownBlocked = 0;
+        var activeBlocked = 0;
         var belowAlert = 0;
+
+        // Block re-alerts while the symbol still has an open signal/alert or an open bot trade.
+        var busySymbols = await LoadBusySymbolsAsync(db, ct);
 
         foreach (var signal in ranked.Where(s => s.Score.Total >= _radar.Alerts.MinScoreToWatchlist))
         {
@@ -152,32 +165,48 @@ public sealed class SignalScanService : ISignalScanService
             if (signal.Score.Total >= _radar.Alerts.MinScoreToAlert &&
                 signal.Side is SignalSide.Long or SignalSide.Short)
             {
-                var cooldownMinutes = signal.Kind switch
+                var symbolKey = signal.Symbol.Trim().ToUpperInvariant();
+                if (busySymbols.Contains(symbolKey))
                 {
-                    SignalKind.MomentumScalpLong or SignalKind.MomentumScalpShort =>
-                        Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.ScalpMomentum.CooldownMinutes),
-                    SignalKind.FailedRallyShort =>
-                        Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.FailedRallyShort.CooldownMinutes),
-                    SignalKind.CascadeFlushShort =>
-                        Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.CascadeFlushShort.CooldownMinutes),
-                    SignalKind.CrowdedFadeShort =>
-                        Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.CrowdedFadeShort.CooldownMinutes),
-                    SignalKind.TrendBreakoutLong or SignalKind.TrendBreakoutShort =>
-                        Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.TrendBreakout.CooldownMinutes),
-                    _ => _radar.Alerts.CooldownMinutesPerSymbol
-                };
-                var acquired = await _cache.TryAcquireAlertCooldownAsync(
-                    signal.Symbol,
-                    TimeSpan.FromMinutes(cooldownMinutes),
-                    ct);
-                if (acquired)
-                {
-                    entity.AlertCreated = true;
-                    alertQueue.Add((entity, signal));
+                    activeBlocked++;
                 }
                 else
                 {
-                    cooldownBlocked++;
+                    var cooldownMinutes = signal.Kind switch
+                    {
+                        SignalKind.MomentumScalpLong or SignalKind.MomentumScalpShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.ScalpMomentum.CooldownMinutes),
+                        SignalKind.FailedRallyShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.FailedRallyShort.CooldownMinutes),
+                        SignalKind.CascadeFlushShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.CascadeFlushShort.CooldownMinutes),
+                        SignalKind.CrowdedFadeShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.CrowdedFadeShort.CooldownMinutes),
+                        SignalKind.TrendBreakoutLong or SignalKind.TrendBreakoutShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.TrendBreakout.CooldownMinutes),
+                        SignalKind.RangeMeanReversionLong or SignalKind.RangeMeanReversionShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.RangeMeanReversion.CooldownMinutes),
+                        SignalKind.TrendPullbackLong or SignalKind.TrendPullbackShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.TrendPullback.CooldownMinutes),
+                        SignalKind.FlowPressureLong or SignalKind.FlowPressureShort =>
+                            Math.Max(_radar.Alerts.CooldownMinutesPerSymbol, _radar.FlowPressure.CooldownMinutes),
+                        _ => _radar.Alerts.CooldownMinutesPerSymbol
+                    };
+                    var acquired = await _cache.TryAcquireAlertCooldownAsync(
+                        signal.Symbol,
+                        TimeSpan.FromMinutes(cooldownMinutes),
+                        ct);
+                    if (acquired)
+                    {
+                        entity.AlertCreated = true;
+                        alertQueue.Add((entity, signal));
+                        // Prevent same-scan duplicates / immediate re-queue for this symbol.
+                        busySymbols.Add(symbolKey);
+                    }
+                    else
+                    {
+                        cooldownBlocked++;
+                    }
                 }
             }
             else if (signal.Side is SignalSide.Long or SignalSide.Short)
@@ -252,7 +281,7 @@ public sealed class SignalScanService : ISignalScanService
 
         var summary =
             $"OK {snapshotOk}/{symbolCount} data · setups {ranked.Count} ({kindPart}) · " +
-            $"alerts {alertQueue.Count} · cooldown {cooldownBlocked} · below≥{_radar.Alerts.MinScoreToAlert} {belowAlert}" +
+            $"alerts {alertQueue.Count} · cooldown {cooldownBlocked} · active {activeBlocked} · below≥{_radar.Alerts.MinScoreToAlert} {belowAlert}" +
             (snapshotSkip > 0 ? $" · no-data {snapshotSkip}" : string.Empty) +
             (scanErrors > 0 ? $" · errors {scanErrors}" : string.Empty);
 
@@ -268,7 +297,7 @@ public sealed class SignalScanService : ISignalScanService
             s.LastScanPersisted = entities.Count;
             s.LastScanAlerts = alertQueue.Count;
             s.LastScanCandidates = ranked.Count;
-            s.LastScanCooldownBlocked = cooldownBlocked;
+            s.LastScanCooldownBlocked = cooldownBlocked + activeBlocked;
             s.LastScanSummary = summary;
             s.LastScanAt = now;
             s.Detail = alertQueue.Count > 0
@@ -294,13 +323,64 @@ public sealed class SignalScanService : ISignalScanService
 
             await TryAutoTradeAlertsAsync(createdAlerts, ct);
         }
-        else if (cooldownBlocked > 0)
+        else if (activeBlocked > 0 || cooldownBlocked > 0)
         {
             await _activity.WarnAsync(
                 "scanner",
-                $"{cooldownBlocked} setup(s) ready but blocked by alert cooldown",
+                $"{activeBlocked} blocked (open signal/trade) · {cooldownBlocked} blocked (cooldown)",
                 ct);
         }
+    }
+
+    private static async Task<HashSet<string>> LoadBusySymbolsAsync(RadarDbContext db, CancellationToken ct)
+    {
+        var openAlertSymbols = await db.Notifications
+            .AsNoTracking()
+            .Where(n => !n.IsResult && n.Outcome == SignalOutcome.Open)
+            .Select(n => n.Symbol)
+            .Distinct()
+            .ToListAsync(ct);
+
+        var openSignalSymbols = await db.Signals
+            .AsNoTracking()
+            .Where(s => s.AlertCreated && s.Outcome == SignalOutcome.Open)
+            .Select(s => s.Symbol)
+            .Distinct()
+            .ToListAsync(ct);
+
+        var openTradeSymbols = await db.BotTrades
+            .AsNoTracking()
+            .Where(t => t.Status == "OPEN")
+            .Select(t => t.Symbol)
+            .Distinct()
+            .ToListAsync(ct);
+
+        var busy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var s in openAlertSymbols)
+        {
+            if (!string.IsNullOrWhiteSpace(s))
+            {
+                busy.Add(s.Trim().ToUpperInvariant());
+            }
+        }
+
+        foreach (var s in openSignalSymbols)
+        {
+            if (!string.IsNullOrWhiteSpace(s))
+            {
+                busy.Add(s.Trim().ToUpperInvariant());
+            }
+        }
+
+        foreach (var s in openTradeSymbols)
+        {
+            if (!string.IsNullOrWhiteSpace(s))
+            {
+                busy.Add(s.Trim().ToUpperInvariant());
+            }
+        }
+
+        return busy;
     }
 
     private async Task TryAutoTradeAlertsAsync(List<AlertNotification> alerts, CancellationToken ct)
@@ -374,6 +454,12 @@ public sealed class SignalScanService : ISignalScanService
         SignalKind.CrowdedFadeShort => "Crowded",
         SignalKind.TrendBreakoutLong => "TrendL",
         SignalKind.TrendBreakoutShort => "TrendS",
+        SignalKind.RangeMeanReversionLong => "RangeL",
+        SignalKind.RangeMeanReversionShort => "RangeS",
+        SignalKind.TrendPullbackLong => "PullL",
+        SignalKind.TrendPullbackShort => "PullS",
+        SignalKind.FlowPressureLong => "FlowBuy",
+        SignalKind.FlowPressureShort => "FlowSell",
         _ => kind.ToString()
     };
 
@@ -381,6 +467,7 @@ public sealed class SignalScanService : ISignalScanService
         RadarDbContext db,
         string symbol,
         decimal btcChange1m,
+        decimal btcChange5m,
         int period,
         CancellationToken ct)
     {
@@ -397,10 +484,11 @@ public sealed class SignalScanService : ISignalScanService
         }
 
         candles1m.Reverse();
+        // Attempt 5: closed candles only — never fall back to the forming bar.
         var closedOrLatest = candles1m.Where(c => c.IsClosed).ToList();
-        if (closedOrLatest.Count < period)
+        if (closedOrLatest.Count < period + 5)
         {
-            closedOrLatest = candles1m;
+            return null;
         }
 
         var latest = closedOrLatest[^1];
@@ -428,7 +516,8 @@ public sealed class SignalScanService : ISignalScanService
         var (swingHigh, swingLow) = IndicatorCalculator.RecentSwing(closedOrLatest, _radar.Risk.SwingLookbackBars);
         var atr = IndicatorCalculator.Atr(closedOrLatest, 14);
 
-        var lastPrice = _aggTrades.TryGetLastPrice(symbol, out var livePrice) ? livePrice : latest.Close;
+        // Signal price = last closed close (chase guard applies later at order time vs live).
+        var lastPrice = latest.Close;
         var priorHigh = closedOrLatest.Count > 2
             ? closedOrLatest.Take(closedOrLatest.Count - 1).TakeLast(5).Max(c => c.High)
             : latest.High;
@@ -440,10 +529,15 @@ public sealed class SignalScanService : ISignalScanService
         var (shortConv, shortNote) = _externalIntel.GetConviction(symbol, SignalSide.Short);
 
         var trendCfg = _radar.TrendBreakout;
+        var rangeCfg = _radar.RangeMeanReversion;
+        var pullbackCfg = _radar.TrendPullback;
         var donchianPeriod = Math.Max(5, trendCfg.DonchianPeriod);
         var sma15Period = Math.Max(5, trendCfg.TrendSmaPeriod);
-        var sma1hPeriod = Math.Max(0, trendCfg.TrendSma1hPeriod);
-        var need15m = Math.Max(donchianPeriod + 2, sma15Period + 2);
+        var ema15Period = Math.Max(5, pullbackCfg.Ema15mPeriod);
+        var sma1hPeriod = Math.Max(
+            Math.Max(0, trendCfg.TrendSma1hPeriod),
+            Math.Max(0, pullbackCfg.TrendSma1hPeriod));
+        var need15m = Math.Max(Math.Max(donchianPeriod + 2, sma15Period + 2), ema15Period + 2);
         var candles15m = await db.Candles
             .Where(c => c.Symbol == symbol && c.Interval == "15m" && c.IsClosed)
             .OrderByDescending(c => c.OpenTime)
@@ -453,17 +547,22 @@ public sealed class SignalScanService : ISignalScanService
         candles15m.Reverse();
 
         decimal donchianHigh = 0m, donchianLow = 0m, sma15 = 0m, atr15 = 0m, vol15 = 0m, chg15 = 0m;
+        decimal ema15 = 0m, rsi15 = 50m;
         var brokeHigh = false;
         var brokeLow = false;
         var trendUp15 = false;
         var trendDown15 = false;
         var hasTrendCtx = false;
+        var hasPullbackCtx = false;
         if (candles15m.Count >= need15m)
         {
+            var closes15 = candles15m.Select(c => c.Close).ToList();
             var (dh, dl) = IndicatorCalculator.DonchianPrior(candles15m, donchianPeriod, excludeLast: true);
             donchianHigh = dh;
             donchianLow = dl;
-            sma15 = IndicatorCalculator.Sma(candles15m.Select(c => c.Close).ToList(), sma15Period);
+            sma15 = IndicatorCalculator.Sma(closes15, sma15Period);
+            ema15 = IndicatorCalculator.EmaLast(closes15, ema15Period);
+            rsi15 = IndicatorCalculator.Rsi(closes15, Math.Max(2, pullbackCfg.RsiPeriod));
             atr15 = IndicatorCalculator.Atr(candles15m, 14);
             vol15 = IndicatorCalculator.VolumeRatio(candles15m, Math.Min(20, candles15m.Count - 1));
             chg15 = IndicatorCalculator.PriceChangePercent(candles15m[^1]);
@@ -473,6 +572,30 @@ public sealed class SignalScanService : ISignalScanService
             trendUp15 = sma15 > 0 && lastPrice > sma15;
             trendDown15 = sma15 > 0 && lastPrice < sma15;
             hasTrendCtx = true;
+            hasPullbackCtx = ema15 > 0;
+        }
+
+        var bbPeriod = Math.Max(5, rangeCfg.BbPeriod);
+        var adxPeriod = Math.Max(5, rangeCfg.AdxPeriod);
+        var need5m = Math.Max(bbPeriod + 2, adxPeriod * 2 + 2);
+        var candles5m = await db.Candles
+            .Where(c => c.Symbol == symbol && c.Interval == "5m" && c.IsClosed)
+            .OrderByDescending(c => c.OpenTime)
+            .Take(Math.Max(need5m + 5, 80))
+            .AsNoTracking()
+            .ToListAsync(ct);
+        candles5m.Reverse();
+
+        decimal bbUpper = 0m, bbLower = 0m, bbMid = 0m, rsi5 = 50m, adx5 = 0m, atr5 = 0m;
+        var hasRangeCtx = false;
+        if (candles5m.Count >= need5m)
+        {
+            var closes5 = candles5m.Select(c => c.Close).ToList();
+            (bbMid, bbUpper, bbLower) = IndicatorCalculator.Bollinger(closes5, bbPeriod, rangeCfg.BbStdDev);
+            rsi5 = IndicatorCalculator.Rsi(closes5, Math.Max(2, rangeCfg.RsiPeriod));
+            adx5 = IndicatorCalculator.Adx(candles5m, adxPeriod);
+            atr5 = IndicatorCalculator.Atr(candles5m, 14);
+            hasRangeCtx = bbMid > 0 && bbUpper > bbLower;
         }
 
         decimal sma1h = 0m;
@@ -517,10 +640,12 @@ public sealed class SignalScanService : ISignalScanService
             TakerBuyRatio = IndicatorCalculator.TakerBuyRatio(latest),
             PriceChange1mPercent = IndicatorCalculator.PriceChangePercent(latest),
             PriceChange5mPercent = IndicatorCalculator.PriceChangeWindowPercent(closedOrLatest, 5),
+            PriceChange24hPercent = IndicatorCalculator.PriceChangeWindowPercent(closedOrLatest, Math.Min(closedOrLatest.Count, 24 * 60)),
             OpenInterestChange5mPercent = IndicatorCalculator.OpenInterestChangePercent(oi, TimeSpan.FromMinutes(5)),
             TradeCountRatio = IndicatorCalculator.TradeCountRatio(closedOrLatest, period),
             FundingRate = funding,
             BtcChange1mPercent = btcChange1m,
+            BtcChange5mPercent = btcChange5m,
             Atr = atr,
             SwingHigh = swingHigh,
             SwingLow = swingLow,
@@ -544,6 +669,16 @@ public sealed class SignalScanService : ISignalScanService
             TrendUp1h = trendUp1h,
             TrendDown1h = trendDown1h,
             HasTrendBreakoutContext = hasTrendCtx,
+            BbUpper5m = bbUpper,
+            BbLower5m = bbLower,
+            BbMid5m = bbMid,
+            Rsi5m = rsi5,
+            Adx5m = adx5,
+            Atr5m = atr5,
+            HasRangeMeanReversionContext = hasRangeCtx,
+            Ema20_15m = ema15,
+            Rsi15m = rsi15,
+            HasTrendPullbackContext = hasPullbackCtx,
             GlobalLongAccount = positioning?.GlobalLongAccount ?? 0m,
             GlobalLongShortRatio = positioning?.GlobalLongShortRatio ?? 0m,
             TopTraderLongShortRatio = positioning?.TopTraderLongShortRatio ?? 0m,
@@ -566,5 +701,22 @@ public sealed class SignalScanService : ISignalScanService
             .FirstOrDefaultAsync(ct);
 
         return btc is null ? 0m : IndicatorCalculator.PriceChangePercent(btc);
+    }
+
+    private static async Task<decimal> GetBtcChange5mAsync(RadarDbContext db, CancellationToken ct)
+    {
+        var bars = await db.Candles
+            .Where(c => c.Symbol == "BTCUSDT" && c.Interval == "1m" && c.IsClosed)
+            .OrderByDescending(c => c.OpenTime)
+            .Take(5)
+            .AsNoTracking()
+            .ToListAsync(ct);
+        if (bars.Count < 5)
+        {
+            return 0m;
+        }
+
+        bars.Reverse();
+        return IndicatorCalculator.PriceChangeWindowPercent(bars, 5);
     }
 }

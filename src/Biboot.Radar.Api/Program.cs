@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Biboot.Radar.Domain.Entities;
 using Biboot.Radar.Domain.Enums;
 using Biboot.Radar.Domain.Scoring;
@@ -205,6 +206,36 @@ app.MapGet("/api/universe", async (RadarDbContext db, IRadarCache cache, Cancell
         .OrderByDescending(x => x.QuoteVolume24h)
         .ToListAsync(ct);
     return Results.Ok(rows);
+});
+
+app.MapGet("/api/coin/{symbol}/lab", async (
+    string symbol,
+    ICoinLabAnalysisService lab,
+    CancellationToken ct) =>
+{
+    var report = await lab.AnalyzeAsync(symbol, ct);
+    if (!string.IsNullOrWhiteSpace(report.Error) && report.Overview is null)
+    {
+        return Results.BadRequest(new { error = report.Error, symbol = report.Symbol });
+    }
+
+    return Results.Ok(report);
+});
+
+app.MapGet("/api/coin/{symbol}/candles", async (
+    string symbol,
+    ICoinLabAnalysisService lab,
+    string? interval,
+    int? limit,
+    CancellationToken ct) =>
+{
+    var (sym, iv, candles, error) = await lab.GetCandlesAsync(symbol, interval ?? "15m", limit ?? 160, ct);
+    if (!string.IsNullOrWhiteSpace(error) && candles.Count == 0)
+    {
+        return Results.BadRequest(new { error, symbol = sym, interval = iv });
+    }
+
+    return Results.Ok(new { symbol = sym, interval = iv, candles });
 });
 
 app.MapGet("/api/universe/{symbol}/analysis", async (
@@ -495,6 +526,9 @@ app.MapGet("/api/backtest/filters", (Microsoft.Extensions.Options.IOptionsMonito
     {
         detection = o.Detection,
         trendBreakout = o.TrendBreakout,
+        rangeMeanReversion = o.RangeMeanReversion,
+        trendPullback = o.TrendPullback,
+        flowPressure = o.FlowPressure,
         scoring = o.Scoring,
         risk = o.Risk,
         alerts = o.Alerts
@@ -519,6 +553,245 @@ app.MapPost("/api/backtest/run", async (HttpRequest request, IFilterBacktestServ
     }
 
     return Results.Accepted("/api/backtest/status", new { message, status = backtest.GetStatus() });
+});
+
+app.MapGet("/api/backtest/cache/status", (ICandleCacheDownloadService cacheDl) => Results.Ok(cacheDl.GetStatus()));
+
+app.MapPost("/api/backtest/cache/download", async (HttpRequest request, ICandleCacheDownloadService cacheDl) =>
+{
+    int days = 365;
+    var interval = "5m";
+    var workers = 3;
+    var resume = true;
+    try
+    {
+        using var doc = await JsonDocument.ParseAsync(request.Body);
+        var root = doc.RootElement;
+        if (root.TryGetProperty("days", out var d) && d.TryGetInt32(out var di)) days = di;
+        if (root.TryGetProperty("interval", out var iv) && iv.ValueKind == JsonValueKind.String)
+            interval = iv.GetString() ?? interval;
+        if (root.TryGetProperty("workers", out var w) && w.TryGetInt32(out var wi)) workers = wi;
+        if (root.TryGetProperty("resume", out var r))
+            resume = r.ValueKind != JsonValueKind.False;
+    }
+    catch
+    {
+        // defaults
+    }
+
+    if (!cacheDl.TryStart(days, interval, workers, resume, out var message))
+    {
+        return Results.Conflict(new { message, status = cacheDl.GetStatus() });
+    }
+
+    return Results.Accepted("/api/backtest/cache/status", new { message, status = cacheDl.GetStatus() });
+});
+
+static string ResolveRepoRoot()
+{
+    var dir = new DirectoryInfo(AppContext.BaseDirectory);
+    for (var i = 0; i < 8 && dir is not null; i++)
+    {
+        if (File.Exists(Path.Combine(dir.FullName, "Biboot.sln")) ||
+            Directory.Exists(Path.Combine(dir.FullName, "artifacts")))
+        {
+            return dir.FullName;
+        }
+
+        dir = dir.Parent;
+    }
+
+    return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+}
+
+app.MapGet("/api/tardis", () =>
+{
+    var root = Path.Combine(ResolveRepoRoot(), "artifacts", "tardis");
+    if (!Directory.Exists(root))
+    {
+        return Results.Ok(Array.Empty<object>());
+    }
+
+    var list = new List<object>();
+    foreach (var dir in Directory.GetDirectories(root).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
+    {
+        var symbol = Path.GetFileName(dir);
+        foreach (var file in Directory.GetFiles(dir, "heatmap_*.json").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            var date = name.StartsWith("heatmap_", StringComparison.Ordinal)
+                ? name["heatmap_".Length..]
+                : name;
+            list.Add(new
+            {
+                symbol,
+                date,
+                bytes = new FileInfo(file).Length
+            });
+        }
+    }
+
+    return Results.Ok(list);
+});
+
+app.MapGet("/api/tardis/{symbol}/heatmap", (string symbol, string? date) =>
+{
+    var sym = (symbol ?? "").Trim().ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(sym))
+    {
+        return Results.BadRequest(new { message = "symbol required" });
+    }
+
+    var day = string.IsNullOrWhiteSpace(date) ? "2026-12-01" : date.Trim();
+    var path = Path.Combine(ResolveRepoRoot(), "artifacts", "tardis", sym, $"heatmap_{day}.json");
+    if (!File.Exists(path))
+    {
+        return Results.NotFound(new { message = $"No heatmap for {sym} {day}", path });
+    }
+
+    return Results.File(path, "application/json");
+});
+
+app.MapGet("/api/tardis/{symbol}/candles", (string symbol, string? date) =>
+{
+    var sym = (symbol ?? "").Trim().ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(sym))
+    {
+        return Results.BadRequest(new { message = "symbol required" });
+    }
+
+    var day = string.IsNullOrWhiteSpace(date) ? "2026-12-01" : date.Trim();
+    var path = Path.Combine(ResolveRepoRoot(), "artifacts", "tardis", sym, $"candles_5m_{day}.json");
+    if (!File.Exists(path))
+    {
+        return Results.NotFound(new { message = $"No candles for {sym} {day}", path });
+    }
+
+    return Results.File(path, "application/json");
+});
+
+app.MapGet("/api/tardis/{symbol}/wall-scalp", (string symbol, string? date) =>
+{
+    var sym = (symbol ?? "").Trim().ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(sym))
+    {
+        return Results.BadRequest(new { message = "symbol required" });
+    }
+
+    var day = string.IsNullOrWhiteSpace(date) ? "2026-12-09" : date.Trim();
+    var path = Path.Combine(ResolveRepoRoot(), "artifacts", "backtests", "wall_scalp", $"{sym}_{day}.json");
+    if (!File.Exists(path))
+    {
+        return Results.NotFound(new { message = $"No wall-scalp BT for {sym} {day}", path });
+    }
+
+    return Results.File(path, "application/json");
+});
+
+// Paper-only Magnet S2 results (no live Binance orders)
+app.MapGet("/api/paper/magnet", () =>
+{
+    // Prefer LIVE paper state when the bot is running
+    var livePath = Path.Combine(ResolveRepoRoot(), "artifacts", "paper", "magnet_live", "state.json");
+    var liveIdx = Path.Combine(ResolveRepoRoot(), "artifacts", "paper", "magnet_s2", "live_index.json");
+    if (File.Exists(livePath))
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(livePath));
+            var root = doc.RootElement;
+            var updated = root.TryGetProperty("updatedAt", out var u) ? u.GetString() : null;
+            var running = root.TryGetProperty("running", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.True;
+            // Treat as live if updated within last 30s or marked running
+            var fresh = false;
+            if (!string.IsNullOrWhiteSpace(updated) && DateTimeOffset.TryParse(updated, out var ts))
+            {
+                fresh = (DateTimeOffset.UtcNow - ts.ToUniversalTime()).TotalSeconds < 45;
+            }
+            if (running || fresh)
+            {
+                if (File.Exists(liveIdx))
+                {
+                    return Results.File(liveIdx, "application/json");
+                }
+            }
+        }
+        catch
+        {
+            // fall through to historical paper index
+        }
+    }
+
+    var path = Path.Combine(ResolveRepoRoot(), "artifacts", "paper", "magnet_s2", "index.json");
+    if (!File.Exists(path))
+    {
+        return Results.NotFound(new { message = "No magnet paper index. Run live: python3 scripts/magnet_live_paper.py", path });
+    }
+
+    return Results.File(path, "application/json");
+});
+
+app.MapGet("/api/paper/magnet/live", () =>
+{
+    var path = Path.Combine(ResolveRepoRoot(), "artifacts", "paper", "magnet_live", "state.json");
+    if (!File.Exists(path))
+    {
+        return Results.NotFound(new { message = "Live paper bot not running. Start: python3 scripts/magnet_live_paper.py --top 80", path });
+    }
+
+    return Results.File(path, "application/json");
+});
+
+app.MapGet("/api/paper/magnet/{symbol}", (string symbol, string? date) =>
+{
+    var sym = (symbol ?? "").Trim().ToUpperInvariant();
+    if (string.IsNullOrWhiteSpace(sym))
+    {
+        return Results.BadRequest(new { message = "symbol required" });
+    }
+
+    // LIVE aggregate detail
+    if (sym is "LIVE" or "ALL")
+    {
+        var livePath = Path.Combine(ResolveRepoRoot(), "artifacts", "paper", "magnet_live", "state.json");
+        if (!File.Exists(livePath))
+        {
+            return Results.NotFound(new { message = "Live paper bot not running" });
+        }
+
+        return Results.File(livePath, "application/json");
+    }
+
+    var root = Path.Combine(ResolveRepoRoot(), "artifacts", "paper", "magnet_s2");
+    string path;
+    if (!string.IsNullOrWhiteSpace(date))
+    {
+        path = Path.Combine(root, $"{sym}_{date.Trim()}.json");
+    }
+    else
+    {
+        var matches = Directory.Exists(root)
+            ? Directory.GetFiles(root, $"{sym}_*.json")
+                .Where(f => !Path.GetFileName(f).Equals("index.json", StringComparison.OrdinalIgnoreCase)
+                            && !Path.GetFileName(f).Equals("live_index.json", StringComparison.OrdinalIgnoreCase)
+                            && !Path.GetFileName(f).Equals("futures_universe.json", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(f => f, StringComparer.OrdinalIgnoreCase)
+                .ToArray()
+            : Array.Empty<string>();
+        if (matches.Length == 0)
+        {
+            return Results.NotFound(new { message = $"No magnet paper run for {sym}" });
+        }
+
+        path = matches[0];
+    }
+
+    if (!File.Exists(path))
+    {
+        return Results.NotFound(new { message = $"No magnet paper for {sym}", path });
+    }
+
+    return Results.File(path, "application/json");
 });
 
 app.Run();

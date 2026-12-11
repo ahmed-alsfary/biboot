@@ -1,0 +1,43 @@
+{
+  "savedAt": "2026-12-06T14:35:38.106216+00:00",
+  "interval": "5m",
+  "days": 30,
+  "universe": "artifacts/backtests/universe_oos_wif.json",
+  "outDir": "/Users/ahmedalsfaru/Documents/GitHub/biboot/artifacts/backtests/candles/5m",
+  "total": 3,
+  "ok": 3,
+  "fail": 0,
+  "note": "Primary: Binance Vision CDN (OHLC TradingView uses for BINANCE perps). Fallbacks: Bybit, Bitget, Gate.",
+  "results": [
+    {
+      "symbol": "RENDERUSDT",
+      "ok": true,
+      "skipped": false,
+      "source": "binance-vision",
+      "barCount": 8352,
+      "sourcesTried": [
+        "binance-vision"
+      ]
+    },
+    {
+      "symbol": "TIAUSDT",
+      "ok": true,
+      "skipped": false,
+      "source": "binance-vision",
+      "barCount": 8352,
+      "sourcesTried": [
+        "binance-vision"
+      ]
+    },
+    {
+      "symbol": "WIFUSDT",
+      "ok": true,
+      "skipped": false,
+      "source": "binance-vision",
+      "barCount": 8352,
+      "sourcesTried": [
+        "binance-vision"
+      ]
+    }
+  ]
+}

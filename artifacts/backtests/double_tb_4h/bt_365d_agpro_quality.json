@@ -1,0 +1,677 @@
+{
+  "label": "AGPro-style quality \u00d7 BEST \u00d7 D3A-10-09",
+  "disclaimer": "Approximation of AGPro 4-factor score; not the proprietary TradingView script.",
+  "manage": "D3A-10-09",
+  "capital": 3000.0,
+  "gradeCounts": {
+    "C": 928,
+    "D": 825,
+    "B": 467,
+    "A": 82
+  },
+  "noSig": 0,
+  "results": {
+    "ALL": {
+      "minScore": -1.0,
+      "fixed": {
+        "trades": 2302,
+        "wins": 1405,
+        "losses": 887,
+        "winRate": 61.03,
+        "profitFactor": 1.877,
+        "pnlUsd": 8367.61,
+        "endEquity": 11367.61,
+        "avgR": 0.34,
+        "avgScore": 60.05,
+        "maxDrawdownUsd": 297.74,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1260,
+          "TP": 145,
+          "OPEN": 1,
+          "BE": 10
+        },
+        "grades": {
+          "C": 928,
+          "D": 825,
+          "B": 467,
+          "A": 82
+        },
+        "expectancyUsd": 3.635
+      },
+      "compound": {
+        "endEquity": 41920.03,
+        "pnlTotal": 38920.03,
+        "maxDrawdownUsd": 2075.42,
+        "maxConcurrentOpens": 29,
+        "months": [
+          {
+            "month": "2026-01",
+            "trades": 181,
+            "winRate": 63.5,
+            "pnlUsd": 959.45,
+            "avgScore": 60.4,
+            "startEquity": 3000.0,
+            "endEquity": 3959.45
+          },
+          {
+            "month": "2026-02",
+            "trades": 169,
+            "winRate": 60.4,
+            "pnlUsd": 1235.91,
+            "avgScore": 62.1,
+            "startEquity": 3959.45,
+            "endEquity": 5195.35
+          },
+          {
+            "month": "2026-03",
+            "trades": 200,
+            "winRate": 64.0,
+            "pnlUsd": 910.78,
+            "avgScore": 60.4,
+            "startEquity": 5195.35,
+            "endEquity": 6106.13
+          },
+          {
+            "month": "2026-04",
+            "trades": 236,
+            "winRate": 49.2,
+            "pnlUsd": -131.39,
+            "avgScore": 60.5,
+            "startEquity": 6106.13,
+            "endEquity": 5974.74
+          },
+          {
+            "month": "2026-05",
+            "trades": 237,
+            "winRate": 65.4,
+            "pnlUsd": 2413.77,
+            "avgScore": 59.6,
+            "startEquity": 5974.74,
+            "endEquity": 8388.51
+          },
+          {
+            "month": "2026-06",
+            "trades": 224,
+            "winRate": 62.1,
+            "pnlUsd": 2407.09,
+            "avgScore": 60.6,
+            "startEquity": 8388.51,
+            "endEquity": 10795.6
+          },
+          {
+            "month": "2026-07",
+            "trades": 197,
+            "winRate": 59.9,
+            "pnlUsd": 1018.86,
+            "avgScore": 58.8,
+            "startEquity": 10795.6,
+            "endEquity": 11814.46
+          },
+          {
+            "month": "2026-08",
+            "trades": 137,
+            "winRate": 63.5,
+            "pnlUsd": 1790.79,
+            "avgScore": 58.7,
+            "startEquity": 11814.46,
+            "endEquity": 13605.25
+          },
+          {
+            "month": "2026-09",
+            "trades": 222,
+            "winRate": 63.5,
+            "pnlUsd": 4025.98,
+            "avgScore": 60.1,
+            "startEquity": 13605.25,
+            "endEquity": 17631.24
+          },
+          {
+            "month": "2026-10",
+            "trades": 233,
+            "winRate": 51.1,
+            "pnlUsd": 1900.74,
+            "avgScore": 60.7,
+            "startEquity": 17631.24,
+            "endEquity": 19531.97
+          },
+          {
+            "month": "2026-11",
+            "trades": 194,
+            "winRate": 69.6,
+            "pnlUsd": 11576.83,
+            "avgScore": 58.7,
+            "startEquity": 19531.97,
+            "endEquity": 31108.8
+          },
+          {
+            "month": "2026-12",
+            "trades": 72,
+            "winRate": 69.4,
+            "pnlUsd": 10811.23,
+            "avgScore": 59.9,
+            "startEquity": 31108.8,
+            "endEquity": 41920.03
+          }
+        ]
+      }
+    },
+    "C+": {
+      "minScore": 55.0,
+      "fixed": {
+        "trades": 1477,
+        "wins": 898,
+        "losses": 573,
+        "winRate": 60.8,
+        "profitFactor": 1.957,
+        "pnlUsd": 5878.67,
+        "endEquity": 8878.67,
+        "avgR": 0.372,
+        "avgScore": 68.03,
+        "maxDrawdownUsd": 233.7,
+        "outcomes": {
+          "SL": 572,
+          "TRAIL": 811,
+          "OPEN": 1,
+          "TP": 87,
+          "BE": 6
+        },
+        "grades": {
+          "C": 928,
+          "B": 467,
+          "A": 82
+        },
+        "expectancyUsd": 3.98
+      },
+      "compound": {
+        "endEquity": 19438.97,
+        "pnlTotal": 16438.97,
+        "maxDrawdownUsd": 696.93,
+        "maxConcurrentOpens": 24,
+        "months": [
+          {
+            "month": "2026-01",
+            "trades": 111,
+            "winRate": 65.8,
+            "pnlUsd": 620.93,
+            "avgScore": 69.4,
+            "startEquity": 3000.0,
+            "endEquity": 3620.93
+          },
+          {
+            "month": "2026-02",
+            "trades": 124,
+            "winRate": 54.0,
+            "pnlUsd": 606.3,
+            "avgScore": 68.2,
+            "startEquity": 3620.93,
+            "endEquity": 4227.24
+          },
+          {
+            "month": "2026-03",
+            "trades": 131,
+            "winRate": 62.6,
+            "pnlUsd": 463.07,
+            "avgScore": 67.7,
+            "startEquity": 4227.24,
+            "endEquity": 4690.3
+          },
+          {
+            "month": "2026-04",
+            "trades": 156,
+            "winRate": 53.8,
+            "pnlUsd": 298.84,
+            "avgScore": 67.8,
+            "startEquity": 4690.3,
+            "endEquity": 4989.14
+          },
+          {
+            "month": "2026-05",
+            "trades": 155,
+            "winRate": 64.5,
+            "pnlUsd": 1161.92,
+            "avgScore": 67.3,
+            "startEquity": 4989.14,
+            "endEquity": 6151.06
+          },
+          {
+            "month": "2026-06",
+            "trades": 149,
+            "winRate": 57.7,
+            "pnlUsd": 1133.28,
+            "avgScore": 68.6,
+            "startEquity": 6151.06,
+            "endEquity": 7284.34
+          },
+          {
+            "month": "2026-07",
+            "trades": 119,
+            "winRate": 61.3,
+            "pnlUsd": 447.69,
+            "avgScore": 67.8,
+            "startEquity": 7284.34,
+            "endEquity": 7732.04
+          },
+          {
+            "month": "2026-08",
+            "trades": 77,
+            "winRate": 64.9,
+            "pnlUsd": 755.46,
+            "avgScore": 68.1,
+            "startEquity": 7732.04,
+            "endEquity": 8487.5
+          },
+          {
+            "month": "2026-09",
+            "trades": 134,
+            "winRate": 64.2,
+            "pnlUsd": 1581.4,
+            "avgScore": 69.2,
+            "startEquity": 8487.5,
+            "endEquity": 10068.9
+          },
+          {
+            "month": "2026-10",
+            "trades": 158,
+            "winRate": 52.5,
+            "pnlUsd": 1018.84,
+            "avgScore": 67.6,
+            "startEquity": 10068.9,
+            "endEquity": 11087.74
+          },
+          {
+            "month": "2026-11",
+            "trades": 114,
+            "winRate": 68.4,
+            "pnlUsd": 4051.28,
+            "avgScore": 67.4,
+            "startEquity": 11087.74,
+            "endEquity": 15139.02
+          },
+          {
+            "month": "2026-12",
+            "trades": 49,
+            "winRate": 73.5,
+            "pnlUsd": 4299.95,
+            "avgScore": 66.7,
+            "startEquity": 15139.02,
+            "endEquity": 19438.97
+          }
+        ]
+      }
+    },
+    "B+": {
+      "minScore": 70.0,
+      "fixed": {
+        "trades": 549,
+        "wins": 345,
+        "losses": 200,
+        "winRate": 62.84,
+        "profitFactor": 2.17,
+        "pnlUsd": 2481.03,
+        "endEquity": 5481.03,
+        "avgR": 0.426,
+        "avgScore": 77.92,
+        "maxDrawdownUsd": 166.09,
+        "outcomes": {
+          "SL": 200,
+          "TRAIL": 321,
+          "TP": 24,
+          "BE": 4
+        },
+        "grades": {
+          "B": 467,
+          "A": 82
+        },
+        "expectancyUsd": 4.519
+      },
+      "compound": {
+        "endEquity": 6748.61,
+        "pnlTotal": 3748.61,
+        "maxDrawdownUsd": 203.02,
+        "maxConcurrentOpens": 14,
+        "months": [
+          {
+            "month": "2026-01",
+            "trades": 50,
+            "winRate": 78.0,
+            "pnlUsd": 475.44,
+            "avgScore": 79.1,
+            "startEquity": 3000.0,
+            "endEquity": 3475.44
+          },
+          {
+            "month": "2026-02",
+            "trades": 49,
+            "winRate": 49.0,
+            "pnlUsd": 113.42,
+            "avgScore": 78.3,
+            "startEquity": 3475.44,
+            "endEquity": 3588.86
+          },
+          {
+            "month": "2026-03",
+            "trades": 48,
+            "winRate": 68.8,
+            "pnlUsd": 241.8,
+            "avgScore": 77.2,
+            "startEquity": 3588.86,
+            "endEquity": 3830.66
+          },
+          {
+            "month": "2026-04",
+            "trades": 59,
+            "winRate": 59.3,
+            "pnlUsd": 130.06,
+            "avgScore": 77.5,
+            "startEquity": 3830.66,
+            "endEquity": 3960.72
+          },
+          {
+            "month": "2026-05",
+            "trades": 47,
+            "winRate": 70.2,
+            "pnlUsd": 376.42,
+            "avgScore": 78.0,
+            "startEquity": 3960.72,
+            "endEquity": 4337.14
+          },
+          {
+            "month": "2026-06",
+            "trades": 56,
+            "winRate": 53.6,
+            "pnlUsd": 255.54,
+            "avgScore": 78.4,
+            "startEquity": 4337.14,
+            "endEquity": 4592.68
+          },
+          {
+            "month": "2026-07",
+            "trades": 46,
+            "winRate": 63.0,
+            "pnlUsd": 110.89,
+            "avgScore": 77.3,
+            "startEquity": 4592.68,
+            "endEquity": 4703.57
+          },
+          {
+            "month": "2026-08",
+            "trades": 27,
+            "winRate": 74.1,
+            "pnlUsd": 344.04,
+            "avgScore": 77.1,
+            "startEquity": 4703.57,
+            "endEquity": 5047.61
+          },
+          {
+            "month": "2026-09",
+            "trades": 52,
+            "winRate": 65.4,
+            "pnlUsd": 395.37,
+            "avgScore": 78.9,
+            "startEquity": 5047.61,
+            "endEquity": 5442.98
+          },
+          {
+            "month": "2026-10",
+            "trades": 59,
+            "winRate": 52.5,
+            "pnlUsd": 150.62,
+            "avgScore": 77.5,
+            "startEquity": 5442.98,
+            "endEquity": 5593.6
+          },
+          {
+            "month": "2026-11",
+            "trades": 39,
+            "winRate": 61.5,
+            "pnlUsd": 473.9,
+            "avgScore": 77.5,
+            "startEquity": 5593.6,
+            "endEquity": 6067.5
+          },
+          {
+            "month": "2026-12",
+            "trades": 17,
+            "winRate": 76.5,
+            "pnlUsd": 681.12,
+            "avgScore": 77.4,
+            "startEquity": 6067.5,
+            "endEquity": 6748.61
+          }
+        ]
+      }
+    },
+    "A": {
+      "minScore": 85.0,
+      "fixed": {
+        "trades": 82,
+        "wins": 53,
+        "losses": 29,
+        "winRate": 64.63,
+        "profitFactor": 2.253,
+        "pnlUsd": 384.14,
+        "endEquity": 3384.14,
+        "avgR": 0.435,
+        "avgScore": 89.43,
+        "maxDrawdownUsd": 38.2,
+        "outcomes": {
+          "TRAIL": 50,
+          "SL": 29,
+          "TP": 3
+        },
+        "grades": {
+          "A": 82
+        },
+        "expectancyUsd": 4.685
+      },
+      "compound": {
+        "endEquity": 3405.23,
+        "pnlTotal": 405.23,
+        "maxDrawdownUsd": 42.13,
+        "maxConcurrentOpens": 4,
+        "months": [
+          {
+            "month": "2026-01",
+            "trades": 11,
+            "winRate": 72.7,
+            "pnlUsd": 90.93,
+            "avgScore": 91.5,
+            "startEquity": 3000.0,
+            "endEquity": 3090.93
+          },
+          {
+            "month": "2026-02",
+            "trades": 7,
+            "winRate": 57.1,
+            "pnlUsd": -8.9,
+            "avgScore": 90.3,
+            "startEquity": 3090.93,
+            "endEquity": 3082.03
+          },
+          {
+            "month": "2026-03",
+            "trades": 6,
+            "winRate": 83.3,
+            "pnlUsd": 40.31,
+            "avgScore": 89.2,
+            "startEquity": 3082.03,
+            "endEquity": 3122.34
+          },
+          {
+            "month": "2026-04",
+            "trades": 9,
+            "winRate": 77.8,
+            "pnlUsd": 66.88,
+            "avgScore": 88.9,
+            "startEquity": 3122.34,
+            "endEquity": 3189.22
+          },
+          {
+            "month": "2026-05",
+            "trades": 9,
+            "winRate": 88.9,
+            "pnlUsd": 124.17,
+            "avgScore": 87.6,
+            "startEquity": 3189.22,
+            "endEquity": 3313.39
+          },
+          {
+            "month": "2026-06",
+            "trades": 9,
+            "winRate": 33.3,
+            "pnlUsd": -32.94,
+            "avgScore": 87.8,
+            "startEquity": 3313.39,
+            "endEquity": 3280.45
+          },
+          {
+            "month": "2026-07",
+            "trades": 5,
+            "winRate": 60.0,
+            "pnlUsd": 18.16,
+            "avgScore": 87.1,
+            "startEquity": 3280.45,
+            "endEquity": 3298.61
+          },
+          {
+            "month": "2026-08",
+            "trades": 3,
+            "winRate": 66.7,
+            "pnlUsd": 18.5,
+            "avgScore": 87.9,
+            "startEquity": 3298.61,
+            "endEquity": 3317.11
+          },
+          {
+            "month": "2026-09",
+            "trades": 9,
+            "winRate": 55.6,
+            "pnlUsd": -19.22,
+            "avgScore": 91.4,
+            "startEquity": 3317.11,
+            "endEquity": 3297.89
+          },
+          {
+            "month": "2026-10",
+            "trades": 6,
+            "winRate": 33.3,
+            "pnlUsd": -11.46,
+            "avgScore": 88.7,
+            "startEquity": 3297.89,
+            "endEquity": 3286.43
+          },
+          {
+            "month": "2026-11",
+            "trades": 6,
+            "winRate": 66.7,
+            "pnlUsd": 106.28,
+            "avgScore": 89.0,
+            "startEquity": 3286.43,
+            "endEquity": 3392.71
+          },
+          {
+            "month": "2026-12",
+            "trades": 2,
+            "winRate": 100.0,
+            "pnlUsd": 12.52,
+            "avgScore": 96.7,
+            "startEquity": 3392.71,
+            "endEquity": 3405.23
+          }
+        ]
+      }
+    }
+  },
+  "byGradeFixed": {
+    "A": {
+      "trades": 82,
+      "wins": 53,
+      "losses": 29,
+      "winRate": 64.63,
+      "profitFactor": 2.253,
+      "pnlUsd": 384.14,
+      "endEquity": 3384.14,
+      "avgR": 0.435,
+      "avgScore": 89.43,
+      "maxDrawdownUsd": 38.2,
+      "outcomes": {
+        "TRAIL": 50,
+        "SL": 29,
+        "TP": 3
+      },
+      "grades": {
+        "A": 82
+      },
+      "expectancyUsd": 4.685
+    },
+    "B": {
+      "trades": 467,
+      "wins": 292,
+      "losses": 171,
+      "winRate": 62.53,
+      "profitFactor": 2.156,
+      "pnlUsd": 2096.89,
+      "endEquity": 5096.89,
+      "avgR": 0.424,
+      "avgScore": 75.9,
+      "maxDrawdownUsd": 141.25,
+      "outcomes": {
+        "SL": 171,
+        "TRAIL": 271,
+        "TP": 21,
+        "BE": 4
+      },
+      "grades": {
+        "B": 467
+      },
+      "expectancyUsd": 4.49
+    },
+    "C": {
+      "trades": 928,
+      "wins": 553,
+      "losses": 373,
+      "winRate": 59.59,
+      "profitFactor": 1.845,
+      "pnlUsd": 3397.64,
+      "endEquity": 6397.64,
+      "avgR": 0.341,
+      "avgScore": 62.18,
+      "maxDrawdownUsd": 151.96,
+      "outcomes": {
+        "SL": 372,
+        "TRAIL": 490,
+        "OPEN": 1,
+        "TP": 63,
+        "BE": 2
+      },
+      "grades": {
+        "C": 928
+      },
+      "expectancyUsd": 3.661
+    },
+    "D": {
+      "trades": 825,
+      "wins": 507,
+      "losses": 314,
+      "winRate": 61.45,
+      "profitFactor": 1.731,
+      "pnlUsd": 2488.94,
+      "endEquity": 5488.94,
+      "avgR": 0.283,
+      "avgScore": 45.77,
+      "maxDrawdownUsd": 301.08,
+      "outcomes": {
+        "SL": 314,
+        "TRAIL": 449,
+        "TP": 58,
+        "BE": 4
+      },
+      "grades": {
+        "D": 825
+      },
+      "expectancyUsd": 3.017
+    }
+  },
+  "updatedAt": "2026-12-10T17:10:19.966487+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "الاستراتيجية الأولى — دبل توب وبوتوم",
+  "nameEn": "Strategy 1 — Double Top / Double Bottom",
+  "strategyId": "strategy_01",
+  "configPath": "artifacts/strategies/01_double_top_bottom/config.json",
+  "locked": true,
+  "lockedAt": "2026-12-11",
+  "objective": "MORE_TRADES_KEEP_QUALITY",
+  "activeProfile": "VOL13_AGPRO60_DAILY_H4H1_risk20_single",
+  "timeframes": ["4h", "1h"],
+  "capital": 3000.0,
+  "riskFrac": 0.2,
+  "manage": "D3A-10-09",
+  "scaleIn": {
+    "enabled": false,
+    "tranches": 1
+  },
+  "entryFilters": {
+    "retestOnly": true,
+    "coinGate": true,
+    "volBreakMin": 1.3,
+    "agproMin": 60,
+    "dailyTrend": "WITH",
+    "ema20Align": false
+  },
+  "mergePolicy": "H4_first_then_H1_nonoverlap_same_symbol",
+  "yearEvidence": {
+    "trades": 576,
+    "winRate": 67.01,
+    "profitFactor": 2.64,
+    "fixedPnl": 3582.06,
+    "compoundEnd": 28720.72,
+    "maxDrawdownUsd": 2674.26,
+    "h4Trades": 369,
+    "h1TradesAdded": 207,
+    "riskFrac": 0.2
+  },
+  "notes": "Single entry restored. Canonical: artifacts/strategies/01_double_top_bottom/"
+}

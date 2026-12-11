@@ -1,0 +1,117 @@
+{
+  "mode": "paper",
+  "liveOrders": false,
+  "strategy": "magnet_S2",
+  "universe": "binance_usdtm_perpetual",
+  "universeNote": "All Binance USDT-M perpetual futures \u2014 not the 75 bakeoff list",
+  "universeCount": 517,
+  "updatedAt": "2026-12-09T12:23:49.415037+00:00",
+  "capitalPerSymbol": 1000,
+  "totals": {
+    "symbols": 8,
+    "trades": 293,
+    "wins": 116,
+    "losses": 177,
+    "winRate": 39.59044368600683,
+    "pnlUsd": 4.794336971448471,
+    "endEquityPool": 8004.7943369714485
+  },
+  "runs": [
+    {
+      "symbol": "0GUSDT",
+      "date": "2026-12-01",
+      "trades": 67,
+      "wins": 32,
+      "losses": 35,
+      "winRate": 47.76119402985074,
+      "profitFactor": 2.0565267816009243,
+      "pnlUsd": 2.2187062413621277,
+      "endEquity": 1002.2187062413622,
+      "file": "0GUSDT_2026-12-01.json"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "date": "2026-12-01",
+      "trades": 46,
+      "wins": 23,
+      "losses": 23,
+      "winRate": 50.0,
+      "profitFactor": 2.174175738402209,
+      "pnlUsd": 1.6203625189951405,
+      "endEquity": 1001.6203625189952,
+      "file": "ADAUSDT_2026-12-01.json"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "date": "2026-12-01",
+      "trades": 9,
+      "wins": 4,
+      "losses": 5,
+      "winRate": 44.44444444444444,
+      "profitFactor": 1.6247337942420166,
+      "pnlUsd": 0.1874201382726189,
+      "endEquity": 1000.1874201382726,
+      "file": "AVAXUSDT_2026-12-01.json"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "date": "2026-12-01",
+      "trades": 45,
+      "wins": 16,
+      "losses": 29,
+      "winRate": 35.55555555555556,
+      "profitFactor": 1.1520987981249504,
+      "pnlUsd": 0.26465190873742306,
+      "endEquity": 1000.2646519087374,
+      "file": "DOGEUSDT_2026-12-01.json"
+    },
+    {
+      "symbol": "EDENUSDT",
+      "date": "2026-12-01",
+      "trades": 30,
+      "wins": 11,
+      "losses": 19,
+      "winRate": 36.666666666666664,
+      "profitFactor": 1.1904133181904368,
+      "pnlUsd": 0.21707118273710815,
+      "endEquity": 1000.2170711827371,
+      "file": "EDENUSDT_2026-12-01.json"
+    },
+    {
+      "symbol": "EDENUSDT",
+      "date": "2026-12-09",
+      "trades": 6,
+      "wins": 0,
+      "losses": 6,
+      "winRate": 0.0,
+      "profitFactor": 0.0,
+      "pnlUsd": -0.3600000000000169,
+      "endEquity": 999.64,
+      "file": "EDENUSDT_2026-12-09.json"
+    },
+    {
+      "symbol": "NEARUSDT",
+      "date": "2026-12-01",
+      "trades": 82,
+      "wins": 30,
+      "losses": 52,
+      "winRate": 36.58536585365854,
+      "profitFactor": 1.3609374940205312,
+      "pnlUsd": 1.1261249813440923,
+      "endEquity": 1001.1261249813441,
+      "file": "NEARUSDT_2026-12-01.json"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "date": "2026-12-01",
+      "trades": 8,
+      "wins": 0,
+      "losses": 8,
+      "winRate": 0.0,
+      "profitFactor": 0.0,
+      "pnlUsd": -0.4800000000000205,
+      "endEquity": 999.52,
+      "file": "SOLUSDT_2026-12-01.json"
+    }
+  ]
+}

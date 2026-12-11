@@ -109,6 +109,12 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
                 SignalKind.CrowdedFadeShort => "CROWDED_FADE_SHORT",
                 SignalKind.TrendBreakoutLong => "TREND_BREAKOUT_LONG",
                 SignalKind.TrendBreakoutShort => "TREND_BREAKOUT_SHORT",
+                SignalKind.RangeMeanReversionLong => "RANGE_MEAN_REVERSION_LONG",
+                SignalKind.RangeMeanReversionShort => "RANGE_MEAN_REVERSION_SHORT",
+                SignalKind.TrendPullbackLong => "TREND_PULLBACK_LONG",
+                SignalKind.TrendPullbackShort => "TREND_PULLBACK_SHORT",
+                SignalKind.FlowPressureLong => "FLOW_PRESSURE_BUY",
+                SignalKind.FlowPressureShort => "FLOW_PRESSURE_SELL",
                 _ => soft.Regime
             };
             confidence = active.Tier.ToString();
@@ -131,7 +137,13 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
                          s.Kind == SignalKind.CascadeFlushShort ||
                          s.Kind == SignalKind.CrowdedFadeShort ||
                          s.Kind == SignalKind.TrendBreakoutLong ||
-                         s.Kind == SignalKind.TrendBreakoutShort))
+                         s.Kind == SignalKind.TrendBreakoutShort ||
+                         s.Kind == SignalKind.RangeMeanReversionLong ||
+                         s.Kind == SignalKind.RangeMeanReversionShort ||
+                         s.Kind == SignalKind.TrendPullbackLong ||
+                         s.Kind == SignalKind.TrendPullbackShort ||
+                         s.Kind == SignalKind.FlowPressureLong ||
+                         s.Kind == SignalKind.FlowPressureShort))
             .OrderByDescending(s => s.CreatedAt)
             .Take(8)
             .Select(s => new
@@ -276,10 +288,15 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
         var (shortConv, shortNote) = _externalIntel.GetConviction(symbol, SignalSide.Short);
 
         var trendCfg = _radar.TrendBreakout;
+        var rangeCfg = _radar.RangeMeanReversion;
+        var pullbackCfg = _radar.TrendPullback;
         var donchianPeriod = Math.Max(5, trendCfg.DonchianPeriod);
         var sma15Period = Math.Max(5, trendCfg.TrendSmaPeriod);
-        var sma1hPeriod = Math.Max(0, trendCfg.TrendSma1hPeriod);
-        var need15m = Math.Max(donchianPeriod + 2, sma15Period + 2);
+        var ema15Period = Math.Max(5, pullbackCfg.Ema15mPeriod);
+        var sma1hPeriod = Math.Max(
+            Math.Max(0, trendCfg.TrendSma1hPeriod),
+            Math.Max(0, pullbackCfg.TrendSma1hPeriod));
+        var need15m = Math.Max(Math.Max(donchianPeriod + 2, sma15Period + 2), ema15Period + 2);
         var candles15m = await db.Candles
             .Where(c => c.Symbol == symbol && c.Interval == "15m" && c.IsClosed)
             .OrderByDescending(c => c.OpenTime)
@@ -289,17 +306,22 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
         candles15m.Reverse();
 
         decimal donchianHigh = 0m, donchianLow = 0m, sma15 = 0m, atr15 = 0m, vol15 = 0m, chg15 = 0m;
+        decimal ema15 = 0m, rsi15 = 50m;
         var brokeHigh = false;
         var brokeLow = false;
         var trendUp15 = false;
         var trendDown15 = false;
         var hasTrendCtx = false;
+        var hasPullbackCtx = false;
         if (candles15m.Count >= need15m)
         {
+            var closes15 = candles15m.Select(c => c.Close).ToList();
             var (dh, dl) = IndicatorCalculator.DonchianPrior(candles15m, donchianPeriod, excludeLast: true);
             donchianHigh = dh;
             donchianLow = dl;
-            sma15 = IndicatorCalculator.Sma(candles15m.Select(c => c.Close).ToList(), sma15Period);
+            sma15 = IndicatorCalculator.Sma(closes15, sma15Period);
+            ema15 = IndicatorCalculator.EmaLast(closes15, ema15Period);
+            rsi15 = IndicatorCalculator.Rsi(closes15, Math.Max(2, pullbackCfg.RsiPeriod));
             atr15 = IndicatorCalculator.Atr(candles15m, 14);
             vol15 = IndicatorCalculator.VolumeRatio(candles15m, Math.Min(20, candles15m.Count - 1));
             chg15 = IndicatorCalculator.PriceChangePercent(candles15m[^1]);
@@ -309,6 +331,30 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
             trendUp15 = sma15 > 0 && lastPrice > sma15;
             trendDown15 = sma15 > 0 && lastPrice < sma15;
             hasTrendCtx = true;
+            hasPullbackCtx = ema15 > 0;
+        }
+
+        var bbPeriod = Math.Max(5, rangeCfg.BbPeriod);
+        var adxPeriod = Math.Max(5, rangeCfg.AdxPeriod);
+        var need5m = Math.Max(bbPeriod + 2, adxPeriod * 2 + 2);
+        var candles5m = await db.Candles
+            .Where(c => c.Symbol == symbol && c.Interval == "5m" && c.IsClosed)
+            .OrderByDescending(c => c.OpenTime)
+            .Take(Math.Max(need5m + 5, 80))
+            .AsNoTracking()
+            .ToListAsync(ct);
+        candles5m.Reverse();
+
+        decimal bbUpper = 0m, bbLower = 0m, bbMid = 0m, rsi5 = 50m, adx5 = 0m, atr5 = 0m;
+        var hasRangeCtx = false;
+        if (candles5m.Count >= need5m)
+        {
+            var closes5 = candles5m.Select(c => c.Close).ToList();
+            (bbMid, bbUpper, bbLower) = IndicatorCalculator.Bollinger(closes5, bbPeriod, rangeCfg.BbStdDev);
+            rsi5 = IndicatorCalculator.Rsi(closes5, Math.Max(2, rangeCfg.RsiPeriod));
+            adx5 = IndicatorCalculator.Adx(candles5m, adxPeriod);
+            atr5 = IndicatorCalculator.Atr(candles5m, 14);
+            hasRangeCtx = bbMid > 0 && bbUpper > bbLower;
         }
 
         decimal sma1h = 0m;
@@ -369,6 +415,16 @@ public sealed class SymbolAnalysisService : ISymbolAnalysisService
             TrendUp1h = trendUp1h,
             TrendDown1h = trendDown1h,
             HasTrendBreakoutContext = hasTrendCtx,
+            BbUpper5m = bbUpper,
+            BbLower5m = bbLower,
+            BbMid5m = bbMid,
+            Rsi5m = rsi5,
+            Adx5m = adx5,
+            Atr5m = atr5,
+            HasRangeMeanReversionContext = hasRangeCtx,
+            Ema20_15m = ema15,
+            Rsi15m = rsi15,
+            HasTrendPullbackContext = hasPullbackCtx,
             GlobalLongAccount = positioning?.GlobalLongAccount ?? 0m,
             GlobalLongShortRatio = positioning?.GlobalLongShortRatio ?? 0m,
             TopTraderLongShortRatio = positioning?.TopTraderLongShortRatio ?? 0m,

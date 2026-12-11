@@ -1,0 +1,31 @@
+{
+  "id": "strategy_02_mm_v0",
+  "nameAr": "الاستراتيجية الثانية — Market Making (تجريبي)",
+  "nameEn": "Strategy 2 — Market Making v0",
+  "status": "EXPERIMENTAL",
+  "model": "inventory_skew_ohlcv_5m",
+  "params": {
+    "capital": 3000.0,
+    "days": 90,
+    "halfSpreadBps": 8.0,
+    "skewBpsAtFullInv": 8.0,
+    "maxInvUsd": 600.0,
+    "orderUsd": 120.0,
+    "makerFeeBps": 0.0,
+    "volWiden": 0.15,
+    "flattenEnd": true
+  },
+  "firstRun": {
+    "days": 90,
+    "symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT",
+      "BNBUSDT",
+      "ADAUSDT"
+    ],
+    "avgPnlUsd": 1664.13,
+    "artifact": "artifacts/backtests/market_making/mm_inv_90d_hs8.json"
+  },
+  "notes": "First probe only. Next: L2/bookmap quotes, adverse selection, multi-level grid, funding."
+}

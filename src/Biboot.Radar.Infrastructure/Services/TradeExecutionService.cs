@@ -590,6 +590,13 @@ public sealed class TradeExecutionService : ITradeExecutionService
             return Fail("Only Long/Short alerts can be traded.");
         }
 
+        var alreadyOpen = await db.BotTrades.AsNoTracking()
+            .AnyAsync(t => t.Status == "OPEN" && t.Symbol == symbol, ct);
+        if (alreadyOpen)
+        {
+            return Fail($"{symbol} already has an open radar trade — skip duplicate.");
+        }
+
         var entry = signal?.Entry ?? notification!.Entry;
         var stop = signal?.StopLoss ?? notification!.StopLoss;
         var tp1 = signal?.TakeProfit1 ?? notification!.TakeProfit1;
@@ -1083,6 +1090,12 @@ public sealed class TradeExecutionService : ITradeExecutionService
         }
 
         if (creds is null || !creds.Enabled || string.IsNullOrWhiteSpace(creds.ApiKey))
+        {
+            return;
+        }
+
+        // Attempt 5 protocol: no breakeven / scale-out move after TP1.
+        if (!_defaults.MoveStopToBreakevenAfterTp1)
         {
             return;
         }

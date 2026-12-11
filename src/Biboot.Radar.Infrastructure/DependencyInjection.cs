@@ -28,6 +28,13 @@ public static class DependencyInjection
         services.AddHttpClient<IBinanceRestClient, BinanceRestClient>();
         services.AddHttpClient(nameof(BinanceFuturesTradeClient));
         services.AddHttpClient(nameof(ExternalSignalIntelService));
+        services.AddHttpClient(nameof(CoinLabAnalysisService), client =>
+        {
+            client.BaseAddress = new Uri("https://fapi.binance.com/");
+            client.Timeout = TimeSpan.FromSeconds(45);
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "biboot-coin-lab");
+        });
+        services.AddSingleton<ICoinLabAnalysisService, CoinLabAnalysisService>();
         services.AddSingleton<IBinanceAggTradeHub, BinanceAggTradeHub>();
         services.AddSingleton<IBinanceFuturesTradeClient, BinanceFuturesTradeClient>();
         services.AddSingleton<IExternalSignalIntelService, ExternalSignalIntelService>();
@@ -56,6 +63,8 @@ public static class DependencyInjection
         services.AddSingleton<ISignalScanService, SignalScanService>();
         services.AddSingleton<ISignalOutcomeService, SignalOutcomeService>();
         services.AddSingleton<IFilterBacktestService, FilterBacktestService>();
+        services.AddSingleton<ICandleCacheDownloadService, CandleCacheDownloadService>();
+        services.AddSingleton<IFlowScanService, FlowScanService>();
 
         return services;
     }

@@ -1,0 +1,7 @@
+{
+  "name": "chronic_behavior_blacklist",
+  "updatedAt": "2026-12-10T00:00:00+00:00",
+  "count": 0,
+  "symbols": [],
+  "note": "Disabled. Replaced by per-trade coin gate (liquidity + quality/real coin) in dtb_coin_quality.py — not a PnL blacklist."
+}

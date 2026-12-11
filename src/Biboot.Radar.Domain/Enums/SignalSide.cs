@@ -23,7 +23,30 @@ public enum SignalKind
     CrowdedFadeShort = 9,
     /// <summary>Donchian/SMA trend breakout on 15m (with 1h trend filter).</summary>
     TrendBreakoutLong = 10,
-    TrendBreakoutShort = 11
+    TrendBreakoutShort = 11,
+    /// <summary>Quiet-market Bollinger/RSI mean reversion on 5m (ADX + VR5 regime filter).</summary>
+    RangeMeanReversionLong = 12,
+    RangeMeanReversionShort = 13,
+    /// <summary>Pullback to EMA20 on 15m inside a 1h SMA trend.</summary>
+    TrendPullbackLong = 14,
+    TrendPullbackShort = 15,
+    /// <summary>Aggressive taker-buy dominance with expanding volume (strong buy flow).</summary>
+    FlowPressureLong = 16,
+    /// <summary>Aggressive taker-sell dominance with expanding volume (strong sell flow).</summary>
+    FlowPressureShort = 17,
+    /// <summary>Fade a +100% (1-day) pump: short after the spike, wide 100% stop, 50% TP.</summary>
+    PumpFadeShort = 18,
+    /// <summary>Short a Fib bounce (0.5–0.618) after an impulsive dump; SL ~0.786, TP 1.272 ext.</summary>
+    FibBounceShort = 19,
+    /// <summary>Long near dump lows; take profit at 0.618 retracement of the dump.</summary>
+    FibDumpLong = 20,
+    /// <summary>Fade failed leave of Value Area: long reclaim VAL / short reject VAH → TP POC.</summary>
+    VolumeProfileFadeLong = 21,
+    VolumeProfileFadeShort = 22,
+    /// <summary>Chase a +30%/24h pump: market long, SL −50%, TP1 +20%½ / TP2 +50%.</summary>
+    PumpChaseLong = 23,
+    /// <summary>1h MA7 touch on a daily pump: red close above MA7 → long next open; TP signal high; SL MA25.</summary>
+    Ma7BounceLong = 24
 }
 
 public static class LiveStrategyKinds
@@ -31,16 +54,11 @@ public static class LiveStrategyKinds
     /// <summary>EF-translatable list for SQL <c>IN (...)</c> filters.</summary>
     public static readonly SignalKind[] Active =
     [
-        SignalKind.MomentumScalpLong,
-        SignalKind.MomentumScalpShort,
-        SignalKind.FailedRallyShort,
-        SignalKind.CascadeFlushShort,
-        SignalKind.CrowdedFadeShort,
-        SignalKind.TrendBreakoutLong,
-        SignalKind.TrendBreakoutShort
+        SignalKind.FlowPressureLong,
+        SignalKind.FlowPressureShort
     ];
 
-    /// <summary>Strategies currently allowed to emit alerts (pump/dump disabled).</summary>
+    /// <summary>Strategies currently allowed to emit alerts.</summary>
     public static bool IsActive(SignalKind kind) => Active.Contains(kind);
 }
 
