@@ -1,0 +1,282 @@
+{
+  "sourceEntries": "/Users/ahmedalsfaru/Documents/GitHub/biboot/artifacts/backtests/double_tb_4h/bt_365d_BEST_fills.jsonl",
+  "capital": 3000.0,
+  "notional": 300.0,
+  "trailR": 0.8,
+  "atrPeriod": 14,
+  "trailSpecs": {
+    "D": {
+      "armR": 1.2,
+      "atrMult": null
+    },
+    "D1": {
+      "armR": 1.2,
+      "atrMult": null
+    },
+    "D2": {
+      "armR": 1.5,
+      "atrMult": null
+    },
+    "D3": {
+      "armR": 1.2,
+      "atrMult": 1.0
+    },
+    "D3-A": {
+      "armR": 1.0,
+      "atrMult": 0.8
+    },
+    "D3-B": {
+      "armR": 1.2,
+      "atrMult": 0.8
+    },
+    "D3-C": {
+      "armR": 1.2,
+      "atrMult": 1.0
+    },
+    "D3-D": {
+      "armR": 1.2,
+      "atrMult": 1.2
+    },
+    "D3-E": {
+      "armR": 1.2,
+      "atrMult": 1.5
+    },
+    "D3-F": {
+      "armR": 1.5,
+      "atrMult": 1.0
+    },
+    "D3-G": {
+      "armR": 1.5,
+      "atrMult": 1.2
+    }
+  },
+  "modes": [
+    "D3-A",
+    "D3-B",
+    "D3-C",
+    "D3-D",
+    "D3-E",
+    "D3-F",
+    "D3-G"
+  ],
+  "skipped": 0,
+  "results": {
+    "D3-A": {
+      "label": "D3-A Trail @1.0R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.0,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1407,
+        "losses": 887,
+        "flats": 8,
+        "winRate": 61.12,
+        "profitFactor": 1.844,
+        "pnlUsd": 8059.05,
+        "endEquity": 11059.05,
+        "avgR": 0.328,
+        "avgHoldBars": 7.71,
+        "maxDrawdownUsd": 270.26,
+        "maxDrawdownPct": 2.44,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1283,
+          "TP": 124,
+          "OPEN": 1,
+          "BE": 8
+        },
+        "expectancyUsd": 3.501
+      }
+    },
+    "D3-B": {
+      "label": "D3-B Trail @1.2R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.2,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1294,
+        "losses": 1005,
+        "flats": 3,
+        "winRate": 56.21,
+        "profitFactor": 1.744,
+        "pnlUsd": 8048.51,
+        "endEquity": 11048.51,
+        "avgR": 0.327,
+        "avgHoldBars": 9.12,
+        "maxDrawdownUsd": 381.25,
+        "maxDrawdownPct": 3.44,
+        "outcomes": {
+          "SL": 1004,
+          "TRAIL": 1147,
+          "TP": 147,
+          "OPEN": 1,
+          "BE": 3
+        },
+        "expectancyUsd": 3.496
+      }
+    },
+    "D3-C": {
+      "label": "D3-C Trail @1.2R (peak\u22121.0\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.2,
+      "atrMult": 1.0,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1287,
+        "losses": 1005,
+        "flats": 10,
+        "winRate": 55.91,
+        "profitFactor": 1.746,
+        "pnlUsd": 8061.84,
+        "endEquity": 11061.84,
+        "avgR": 0.328,
+        "avgHoldBars": 9.36,
+        "maxDrawdownUsd": 417.25,
+        "maxDrawdownPct": 3.76,
+        "outcomes": {
+          "SL": 1004,
+          "TRAIL": 1098,
+          "TP": 189,
+          "OPEN": 1,
+          "BE": 10
+        },
+        "expectancyUsd": 3.502
+      }
+    },
+    "D3-D": {
+      "label": "D3-D Trail @1.2R (peak\u22121.2\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.2,
+      "atrMult": 1.2,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1269,
+        "losses": 1005,
+        "flats": 28,
+        "winRate": 55.13,
+        "profitFactor": 1.732,
+        "pnlUsd": 7912.81,
+        "endEquity": 10912.81,
+        "avgR": 0.321,
+        "avgHoldBars": 9.67,
+        "maxDrawdownUsd": 434.86,
+        "maxDrawdownPct": 3.98,
+        "outcomes": {
+          "SL": 1004,
+          "TRAIL": 1053,
+          "TP": 216,
+          "OPEN": 1,
+          "BE": 28
+        },
+        "expectancyUsd": 3.437
+      }
+    },
+    "D3-E": {
+      "label": "D3-E Trail @1.2R (peak\u22121.5\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.2,
+      "atrMult": 1.5,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1206,
+        "losses": 1005,
+        "flats": 91,
+        "winRate": 52.39,
+        "profitFactor": 1.736,
+        "pnlUsd": 7958.84,
+        "endEquity": 10958.84,
+        "avgR": 0.323,
+        "avgHoldBars": 10.24,
+        "maxDrawdownUsd": 501.0,
+        "maxDrawdownPct": 4.56,
+        "outcomes": {
+          "SL": 1004,
+          "TRAIL": 926,
+          "TP": 280,
+          "OPEN": 1,
+          "BE": 91
+        },
+        "expectancyUsd": 3.457
+      }
+    },
+    "D3-F": {
+      "label": "D3-F Trail @1.5R (peak\u22121.0\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.5,
+      "atrMult": 1.0,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1132,
+        "losses": 1166,
+        "flats": 4,
+        "winRate": 49.17,
+        "profitFactor": 1.625,
+        "pnlUsd": 7824.94,
+        "endEquity": 10824.94,
+        "avgR": 0.316,
+        "avgHoldBars": 11.59,
+        "maxDrawdownUsd": 666.0,
+        "maxDrawdownPct": 6.14,
+        "outcomes": {
+          "SL": 1165,
+          "TRAIL": 884,
+          "TP": 248,
+          "OPEN": 1,
+          "BE": 4
+        },
+        "expectancyUsd": 3.399
+      }
+    },
+    "D3-G": {
+      "label": "D3-G Trail @1.5R (peak\u22121.2\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.5,
+      "atrMult": 1.2,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1129,
+        "losses": 1166,
+        "flats": 7,
+        "winRate": 49.04,
+        "profitFactor": 1.621,
+        "pnlUsd": 7779.87,
+        "endEquity": 10779.87,
+        "avgR": 0.314,
+        "avgHoldBars": 11.82,
+        "maxDrawdownUsd": 669.88,
+        "maxDrawdownPct": 6.2,
+        "outcomes": {
+          "SL": 1165,
+          "TRAIL": 851,
+          "TP": 278,
+          "OPEN": 1,
+          "BE": 7
+        },
+        "expectancyUsd": 3.38
+      }
+    }
+  },
+  "rankPnl": [
+    "D3-C",
+    "D3-A",
+    "D3-B",
+    "D3-E",
+    "D3-D",
+    "D3-F",
+    "D3-G"
+  ],
+  "rankPf": [
+    "D3-A",
+    "D3-C",
+    "D3-B",
+    "D3-E",
+    "D3-D",
+    "D3-F",
+    "D3-G"
+  ],
+  "rankDd": [
+    "D3-A",
+    "D3-B",
+    "D3-C",
+    "D3-D",
+    "D3-E",
+    "D3-F",
+    "D3-G"
+  ],
+  "updatedAt": "2026-12-10T12:53:21.995297+00:00"
+}

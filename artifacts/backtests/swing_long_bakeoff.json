@@ -1,0 +1,20 @@
+{
+  "winner": "M Ma7Bounce \u00B7 \u002B20%\u00B73G \u00B7 enter on MA7 touch \u00B7 TP 1.8R \u00B7 SL touch low\u22121.5%",
+  "rows": [
+    {
+      "Variant": "M Ma7Bounce \u00B7 \u002B20%\u00B73G \u00B7 enter on MA7 touch \u00B7 TP 1.8R \u00B7 SL touch low\u22121.5%",
+      "Trades": 35,
+      "Wins": 8,
+      "Stops": 27,
+      "TpHits": 8,
+      "WinRate": 22.857142857142857142857142857,
+      "Pf": 0.4423686634399387534458232338,
+      "Growth": -34.178743503646700871314961610,
+      "MaxDd": 34.178743503646700871314961610,
+      "LongTrades": 35,
+      "ShortTrades": 0,
+      "Acceptance": "INCONCLUSIVE"
+    }
+  ],
+  "report": "/Users/ahmedalsfaru/Documents/GitHub/biboot/artifacts/backtests/swing_long_bakeoff.md"
+}

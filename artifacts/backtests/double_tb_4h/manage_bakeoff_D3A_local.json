@@ -1,0 +1,485 @@
+{
+  "sourceEntries": "/Users/ahmedalsfaru/Documents/GitHub/biboot/artifacts/backtests/double_tb_4h/bt_365d_BEST_fills.jsonl",
+  "capital": 3000.0,
+  "notional": 300.0,
+  "trailR": 0.8,
+  "atrPeriod": 14,
+  "trailSpecs": {
+    "D": {
+      "armR": 1.2,
+      "atrMult": null
+    },
+    "D1": {
+      "armR": 1.2,
+      "atrMult": null
+    },
+    "D2": {
+      "armR": 1.5,
+      "atrMult": null
+    },
+    "D3": {
+      "armR": 1.2,
+      "atrMult": 1.0
+    },
+    "D3-A": {
+      "armR": 1.0,
+      "atrMult": 0.8
+    },
+    "D3-B": {
+      "armR": 1.2,
+      "atrMult": 0.8
+    },
+    "D3-C": {
+      "armR": 1.2,
+      "atrMult": 1.0
+    },
+    "D3-D": {
+      "armR": 1.2,
+      "atrMult": 1.2
+    },
+    "D3-E": {
+      "armR": 1.2,
+      "atrMult": 1.5
+    },
+    "D3-F": {
+      "armR": 1.5,
+      "atrMult": 1.0
+    },
+    "D3-G": {
+      "armR": 1.5,
+      "atrMult": 1.2
+    },
+    "D3A-08-06": {
+      "armR": 0.8,
+      "atrMult": 0.6
+    },
+    "D3A-08-08": {
+      "armR": 0.8,
+      "atrMult": 0.8
+    },
+    "D3A-08-10": {
+      "armR": 0.8,
+      "atrMult": 1.0
+    },
+    "D3A-09-07": {
+      "armR": 0.9,
+      "atrMult": 0.7
+    },
+    "D3A-09-08": {
+      "armR": 0.9,
+      "atrMult": 0.8
+    },
+    "D3A-10-06": {
+      "armR": 1.0,
+      "atrMult": 0.6
+    },
+    "D3A-10-07": {
+      "armR": 1.0,
+      "atrMult": 0.7
+    },
+    "D3A-10-08": {
+      "armR": 1.0,
+      "atrMult": 0.8
+    },
+    "D3A-10-09": {
+      "armR": 1.0,
+      "atrMult": 0.9
+    },
+    "D3A-10-10": {
+      "armR": 1.0,
+      "atrMult": 1.0
+    },
+    "D3A-11-08": {
+      "armR": 1.1,
+      "atrMult": 0.8
+    },
+    "D3A-12-08": {
+      "armR": 1.2,
+      "atrMult": 0.8
+    }
+  },
+  "modes": [
+    "D3A-08-06",
+    "D3A-08-08",
+    "D3A-08-10",
+    "D3A-09-07",
+    "D3A-09-08",
+    "D3A-10-06",
+    "D3A-10-07",
+    "D3A-10-08",
+    "D3A-10-09",
+    "D3A-10-10",
+    "D3A-11-08",
+    "D3A-12-08"
+  ],
+  "skipped": 0,
+  "results": {
+    "D3A-08-06": {
+      "label": "D3A-08-06 Trail @0.8R (peak\u22120.6\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 0.8,
+      "atrMult": 0.6,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1537,
+        "losses": 760,
+        "flats": 5,
+        "winRate": 66.77,
+        "profitFactor": 1.983,
+        "pnlUsd": 8053.46,
+        "endEquity": 11053.46,
+        "avgR": 0.329,
+        "avgHoldBars": 6.17,
+        "maxDrawdownUsd": 237.22,
+        "maxDrawdownPct": 2.14,
+        "outcomes": {
+          "SL": 759,
+          "TRAIL": 1468,
+          "OPEN": 1,
+          "TP": 69,
+          "BE": 5
+        },
+        "expectancyUsd": 3.498
+      }
+    },
+    "D3A-08-08": {
+      "label": "D3A-08-08 Trail @0.8R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 0.8,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1512,
+        "losses": 760,
+        "flats": 30,
+        "winRate": 65.68,
+        "profitFactor": 1.957,
+        "pnlUsd": 7835.99,
+        "endEquity": 10835.99,
+        "avgR": 0.32,
+        "avgHoldBars": 6.4,
+        "maxDrawdownUsd": 264.89,
+        "maxDrawdownPct": 2.44,
+        "outcomes": {
+          "SL": 759,
+          "TRAIL": 1414,
+          "TP": 98,
+          "OPEN": 1,
+          "BE": 30
+        },
+        "expectancyUsd": 3.404
+      }
+    },
+    "D3A-08-10": {
+      "label": "D3A-08-10 Trail @0.8R (peak\u22121.0\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 0.8,
+      "atrMult": 1.0,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1445,
+        "losses": 760,
+        "flats": 97,
+        "winRate": 62.77,
+        "profitFactor": 1.977,
+        "pnlUsd": 8002.75,
+        "endEquity": 11002.75,
+        "avgR": 0.326,
+        "avgHoldBars": 6.73,
+        "maxDrawdownUsd": 313.64,
+        "maxDrawdownPct": 2.84,
+        "outcomes": {
+          "SL": 759,
+          "TRAIL": 1307,
+          "TP": 138,
+          "BE": 97,
+          "OPEN": 1
+        },
+        "expectancyUsd": 3.476
+      }
+    },
+    "D3A-09-07": {
+      "label": "D3A-09-07 Trail @0.9R (peak\u22120.7\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 0.9,
+      "atrMult": 0.7,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1469,
+        "losses": 827,
+        "flats": 6,
+        "winRate": 63.81,
+        "profitFactor": 1.912,
+        "pnlUsd": 8112.8,
+        "endEquity": 11112.8,
+        "avgR": 0.33,
+        "avgHoldBars": 6.99,
+        "maxDrawdownUsd": 267.34,
+        "maxDrawdownPct": 2.4,
+        "outcomes": {
+          "SL": 826,
+          "TRAIL": 1373,
+          "TP": 96,
+          "OPEN": 1,
+          "BE": 6
+        },
+        "expectancyUsd": 3.524
+      }
+    },
+    "D3A-09-08": {
+      "label": "D3A-09-08 Trail @0.9R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 0.9,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1464,
+        "losses": 827,
+        "flats": 11,
+        "winRate": 63.6,
+        "profitFactor": 1.894,
+        "pnlUsd": 7959.04,
+        "endEquity": 10959.04,
+        "avgR": 0.324,
+        "avgHoldBars": 7.1,
+        "maxDrawdownUsd": 272.46,
+        "maxDrawdownPct": 2.48,
+        "outcomes": {
+          "SL": 826,
+          "TRAIL": 1354,
+          "TP": 110,
+          "OPEN": 1,
+          "BE": 11
+        },
+        "expectancyUsd": 3.457
+      }
+    },
+    "D3A-10-06": {
+      "label": "D3A-10-06 Trail @1.0R (peak\u22120.6\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.0,
+      "atrMult": 0.6,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1414,
+        "losses": 887,
+        "flats": 1,
+        "winRate": 61.42,
+        "profitFactor": 1.871,
+        "pnlUsd": 8309.34,
+        "endEquity": 11309.34,
+        "avgR": 0.338,
+        "avgHoldBars": 7.53,
+        "maxDrawdownUsd": 245.93,
+        "maxDrawdownPct": 2.17,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1323,
+          "OPEN": 1,
+          "TP": 91,
+          "BE": 1
+        },
+        "expectancyUsd": 3.61
+      }
+    },
+    "D3A-10-07": {
+      "label": "D3A-10-07 Trail @1.0R (peak\u22120.7\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.0,
+      "atrMult": 0.7,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1411,
+        "losses": 887,
+        "flats": 4,
+        "winRate": 61.29,
+        "profitFactor": 1.867,
+        "pnlUsd": 8275.66,
+        "endEquity": 11275.66,
+        "avgR": 0.336,
+        "avgHoldBars": 7.62,
+        "maxDrawdownUsd": 256.27,
+        "maxDrawdownPct": 2.27,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1301,
+          "TP": 110,
+          "OPEN": 1,
+          "BE": 4
+        },
+        "expectancyUsd": 3.595
+      }
+    },
+    "D3A-10-08": {
+      "label": "D3A-10-08 Trail @1.0R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.0,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1407,
+        "losses": 887,
+        "flats": 8,
+        "winRate": 61.12,
+        "profitFactor": 1.844,
+        "pnlUsd": 8059.05,
+        "endEquity": 11059.05,
+        "avgR": 0.328,
+        "avgHoldBars": 7.71,
+        "maxDrawdownUsd": 270.26,
+        "maxDrawdownPct": 2.44,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1283,
+          "TP": 124,
+          "OPEN": 1,
+          "BE": 8
+        },
+        "expectancyUsd": 3.501
+      }
+    },
+    "D3A-10-09": {
+      "label": "D3A-10-09 Trail @1.0R (peak\u22120.9\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.0,
+      "atrMult": 0.9,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1405,
+        "losses": 887,
+        "flats": 10,
+        "winRate": 61.03,
+        "profitFactor": 1.877,
+        "pnlUsd": 8367.61,
+        "endEquity": 11367.61,
+        "avgR": 0.34,
+        "avgHoldBars": 7.87,
+        "maxDrawdownUsd": 297.74,
+        "maxDrawdownPct": 2.61,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1260,
+          "TP": 145,
+          "OPEN": 1,
+          "BE": 10
+        },
+        "expectancyUsd": 3.635
+      }
+    },
+    "D3A-10-10": {
+      "label": "D3A-10-10 Trail @1.0R (peak\u22121.0\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.0,
+      "atrMult": 1.0,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1390,
+        "losses": 887,
+        "flats": 25,
+        "winRate": 60.38,
+        "profitFactor": 1.857,
+        "pnlUsd": 8180.96,
+        "endEquity": 11180.96,
+        "avgR": 0.332,
+        "avgHoldBars": 8.01,
+        "maxDrawdownUsd": 325.15,
+        "maxDrawdownPct": 2.9,
+        "outcomes": {
+          "SL": 886,
+          "TRAIL": 1228,
+          "TP": 162,
+          "OPEN": 1,
+          "BE": 25
+        },
+        "expectancyUsd": 3.554
+      }
+    },
+    "D3A-11-08": {
+      "label": "D3A-11-08 Trail @1.1R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.1,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1353,
+        "losses": 944,
+        "flats": 5,
+        "winRate": 58.77,
+        "profitFactor": 1.777,
+        "pnlUsd": 7914.08,
+        "endEquity": 10914.08,
+        "avgR": 0.323,
+        "avgHoldBars": 8.3,
+        "maxDrawdownUsd": 306.55,
+        "maxDrawdownPct": 2.8,
+        "outcomes": {
+          "SL": 943,
+          "TRAIL": 1222,
+          "TP": 131,
+          "OPEN": 1,
+          "BE": 5
+        },
+        "expectancyUsd": 3.438
+      }
+    },
+    "D3A-12-08": {
+      "label": "D3A-12-08 Trail @1.2R (peak\u22120.8\u00d7ATR14), hard TP\u00d72.5",
+      "triggerR": 1.2,
+      "atrMult": 0.8,
+      "aggregate": {
+        "trades": 2302,
+        "wins": 1294,
+        "losses": 1005,
+        "flats": 3,
+        "winRate": 56.21,
+        "profitFactor": 1.744,
+        "pnlUsd": 8048.51,
+        "endEquity": 11048.51,
+        "avgR": 0.327,
+        "avgHoldBars": 9.12,
+        "maxDrawdownUsd": 381.25,
+        "maxDrawdownPct": 3.44,
+        "outcomes": {
+          "SL": 1004,
+          "TRAIL": 1147,
+          "TP": 147,
+          "OPEN": 1,
+          "BE": 3
+        },
+        "expectancyUsd": 3.496
+      }
+    }
+  },
+  "rankPnl": [
+    "D3A-10-09",
+    "D3A-10-06",
+    "D3A-10-07",
+    "D3A-10-10",
+    "D3A-09-07",
+    "D3A-10-08",
+    "D3A-08-06",
+    "D3A-12-08",
+    "D3A-08-10",
+    "D3A-09-08",
+    "D3A-11-08",
+    "D3A-08-08"
+  ],
+  "rankPf": [
+    "D3A-08-06",
+    "D3A-08-10",
+    "D3A-08-08",
+    "D3A-09-07",
+    "D3A-09-08",
+    "D3A-10-09",
+    "D3A-10-06",
+    "D3A-10-07",
+    "D3A-10-10",
+    "D3A-10-08",
+    "D3A-11-08",
+    "D3A-12-08"
+  ],
+  "rankDd": [
+    "D3A-08-06",
+    "D3A-10-06",
+    "D3A-10-07",
+    "D3A-08-08",
+    "D3A-09-07",
+    "D3A-10-08",
+    "D3A-09-08",
+    "D3A-10-09",
+    "D3A-11-08",
+    "D3A-08-10",
+    "D3A-10-10",
+    "D3A-12-08"
+  ],
+  "updatedAt": "2026-12-10T12:56:39.114043+00:00"
+}
