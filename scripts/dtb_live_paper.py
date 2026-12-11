@@ -64,7 +64,15 @@ VOL_MIN = 1.3
 AGPRO_MIN = 60.0
 CAPITAL = 3000.0
 RISK_FRAC = 0.20
+FIXED_NOTIONAL = 300.0
+SIZING_MODE = "fixed_notional"  # primary; compound is reference-only
 MAX_OPEN = 15
+MAX_GROSS_EXPOSURE_FRAC = 3.0
+RT_BPS = 14.0
+PAUSE_AFTER_LOSSES = 4
+PAUSE_HOURS = 24
+DD_PAUSE_PCT = 20.0
+DD_RESUME_PCT = 10.0
 COOLDOWN_SEC = 3600
 WS_CHUNK = 40
 N_TRANCHES = 1
@@ -94,11 +102,20 @@ def load_cfg() -> dict:
 
 
 def apply_cfg(cfg: dict) -> None:
-    global CAPITAL, RISK_FRAC, VOL_MIN, AGPRO_MIN, TOL, SL_BUFFER, TP_MULT, RR_FALLBACK, MAX_OPEN
+    global CAPITAL, RISK_FRAC, FIXED_NOTIONAL, SIZING_MODE, VOL_MIN, AGPRO_MIN
+    global TOL, SL_BUFFER, TP_MULT, RR_FALLBACK, MAX_OPEN, MAX_GROSS_EXPOSURE_FRAC, RT_BPS
+    global PAUSE_AFTER_LOSSES, PAUSE_HOURS, DD_PAUSE_PCT, DD_RESUME_PCT, ARM_R, ATR_MULT
     if not cfg:
         return
     CAPITAL = float(cfg.get("capital", CAPITAL))
     RISK_FRAC = float(cfg.get("riskFrac", RISK_FRAC))
+    FIXED_NOTIONAL = float(cfg.get("fixedNotional", FIXED_NOTIONAL))
+    SIZING_MODE = str(cfg.get("sizing") or SIZING_MODE)
+    paper = cfg.get("paper") or {}
+    if paper.get("fixedNotional") is not None:
+        FIXED_NOTIONAL = float(paper["fixedNotional"])
+    if paper.get("sizing"):
+        SIZING_MODE = str(paper["sizing"])
     ent = cfg.get("entry") or {}
     filt = ent.get("filters") or {}
     VOL_MIN = float(filt.get("volBreakMin", VOL_MIN))
@@ -107,9 +124,17 @@ def apply_cfg(cfg: dict) -> None:
     SL_BUFFER = float(ent.get("slBuffer", SL_BUFFER))
     TP_MULT = float(ent.get("tpMultPattern", TP_MULT))
     RR_FALLBACK = float(ent.get("rrFallback", RR_FALLBACK))
-    MAX_OPEN = int((cfg.get("yearEvidence_compound20") or {}).get("maxConcurrentOpens") or MAX_OPEN)
+    rm = cfg.get("riskManagement") or {}
+    MAX_OPEN = int(rm.get("maxConcurrentOpens", MAX_OPEN))
+    MAX_GROSS_EXPOSURE_FRAC = float(rm.get("maxGrossExposureFrac", MAX_GROSS_EXPOSURE_FRAC))
+    pause = rm.get("pause") or {}
+    PAUSE_AFTER_LOSSES = int(pause.get("afterConsecutiveLosses", PAUSE_AFTER_LOSSES))
+    PAUSE_HOURS = int(pause.get("pauseHoursAfterLossStreak", PAUSE_HOURS))
+    DD_PAUSE_PCT = float(pause.get("maxDrawdownPausePct", DD_PAUSE_PCT))
+    DD_RESUME_PCT = float(pause.get("resumeWhenDrawdownPctBelow", DD_RESUME_PCT))
+    costs = cfg.get("costs") or {}
+    RT_BPS = float(costs.get("roundTripBps", RT_BPS))
     ex = cfg.get("exit") or {}
-    global ARM_R, ATR_MULT
     ARM_R = float(ex.get("trailArmR", ARM_R))
     ATR_MULT = float(ex.get("trailAtrMult", ATR_MULT))
 
@@ -197,6 +222,9 @@ class DtbLivePaper:
         self.equity = CAPITAL
         self.peak_equity = CAPITAL
         self.max_dd = 0.0
+        self.consec_losses = 0
+        self.pause_until = 0.0
+        self.dd_paused = False
         self.stop_event = asyncio.Event()
         self.started_at = utc_now()
         self.cycles = 0
@@ -256,6 +284,40 @@ class DtbLivePaper:
 
     def open_count(self) -> int:
         return sum(len(st.open_positions) for st in self.states.values())
+
+    def gross_open_notional(self) -> float:
+        return sum(
+            float(p.notional)
+            for st in self.states.values()
+            for p in st.open_positions
+        )
+
+    def dd_pct(self) -> float:
+        if self.peak_equity <= 0:
+            return 0.0
+        return (self.peak_equity - self.equity) / self.peak_equity * 100.0
+
+    def _risk_blocks_entry(self, notional: float) -> Optional[str]:
+        now = time.time()
+        if now < self.pause_until:
+            return "paused_loss_streak"
+        if self.dd_pct() >= DD_PAUSE_PCT:
+            self.dd_paused = True
+        if self.dd_paused:
+            if self.dd_pct() < DD_RESUME_PCT:
+                self.dd_paused = False
+            else:
+                return "paused_drawdown"
+        if self.open_count() >= MAX_OPEN:
+            return "max_concurrent"
+        if self.gross_open_notional() + notional > self.equity * MAX_GROSS_EXPOSURE_FRAC + 1e-9:
+            return "max_exposure"
+        return None
+
+    def _ticket_notional(self) -> float:
+        if SIZING_MODE == "compound_20pct_equity_at_entry":
+            return max(10.0, self.equity * RISK_FRAC)
+        return max(10.0, float(FIXED_NOTIONAL))
 
     def _bars5(self, sym: str) -> List[dict]:
         if sym not in self.bars5_cache:
@@ -469,11 +531,12 @@ class DtbLivePaper:
         st = self.states[sym]
         if st.open_positions or st.pending or time.time() < st.cool_until:
             return
-        if self.open_count() >= MAX_OPEN:
-            return
         entry0 = float(sig["entry"])
-        # single entry: full riskFrac notional (scale-in disabled)
-        notional = max(10.0, self.equity * RISK_FRAC)
+        # Primary: fixed notional. Compound sizing is reference-only in config.
+        notional = self._ticket_notional()
+        block = self._risk_blocks_entry(notional)
+        if block:
+            return
         setup_id = f"{sym}|{sig['tf']}|{int(time.time())}"
         self._open_tranche(
             st, sig=sig, tranche=0, entry=entry0, notional=notional, setup_id=setup_id
@@ -486,6 +549,7 @@ class DtbLivePaper:
         if risk <= 0:
             return
         dist = max(pos.atrTrail, ATR_MULT * risk * 0.5)
+        # ambiguous tick/bar: stop first (never prefer TP when both could be hit)
         if side == "long":
             pos.peak = max(pos.peak, px)
             if px <= pos.stop:
@@ -579,6 +643,7 @@ class DtbLivePaper:
             pnl = (pos.entry - exit_px) * qty
         risk = pos.risk or abs(pos.entry - pos.initialStop) or 1e-12
         pnl_r = ((exit_px - pos.entry) if pos.side == "long" else (pos.entry - exit_px)) / risk
+        pnl -= abs(pos.notional) * (RT_BPS / 10000.0)
         result = "win" if pnl > 0 else ("loss" if pnl < 0 else "flat")
         fill = PaperFill(
             id=pos.id,
@@ -602,6 +667,23 @@ class DtbLivePaper:
         self.equity += pnl
         self.peak_equity = max(self.peak_equity, self.equity)
         self.max_dd = max(self.max_dd, self.peak_equity - self.equity)
+        if pnl < 0:
+            self.consec_losses += 1
+            if self.consec_losses >= PAUSE_AFTER_LOSSES:
+                self.pause_until = time.time() + PAUSE_HOURS * 3600
+                print(
+                    f"[PAUSE] {PAUSE_AFTER_LOSSES} consecutive losses → "
+                    f"{PAUSE_HOURS}h no new entries",
+                    flush=True,
+                )
+        else:
+            self.consec_losses = 0
+        if self.dd_pct() >= DD_PAUSE_PCT:
+            self.dd_paused = True
+            print(f"[PAUSE] drawdown {self.dd_pct():.1f}% ≥ {DD_PAUSE_PCT}%", flush=True)
+        elif self.dd_paused and self.dd_pct() < DD_RESUME_PCT:
+            self.dd_paused = False
+            print(f"[RESUME] drawdown {self.dd_pct():.1f}% < {DD_RESUME_PCT}%", flush=True)
         st.open_positions = [p for p in st.open_positions if p.id != pos.id]
         st.open_pos = st.open_positions[-1] if st.open_positions else None
         if not st.open_positions and not st.pending:
@@ -721,13 +803,30 @@ class DtbLivePaper:
                 "dailyTrend": "WITH",
                 "trailArmR": ARM_R,
                 "trailAtrMult": ATR_MULT,
+                "sizing": SIZING_MODE,
+                "fixedNotional": FIXED_NOTIONAL,
                 "riskFrac": RISK_FRAC,
+                "roundTripBps": RT_BPS,
                 "capital": CAPITAL,
                 "maxOpenTotal": MAX_OPEN,
+                "maxGrossExposureFrac": MAX_GROSS_EXPOSURE_FRAC,
+                "pauseAfterLosses": PAUSE_AFTER_LOSSES,
+                "pauseHours": PAUSE_HOURS,
+                "ddPausePct": DD_PAUSE_PCT,
+                "ddResumePct": DD_RESUME_PCT,
+                "ambiguousBarPolicy": "stop_first",
                 "timeframes": ["4h", "1h"],
                 "cooldownSec": COOLDOWN_SEC,
                 "scaleIn": False,
                 "scaleInTranches": 1,
+                "riskLayerFrozen": True,
+            },
+            "riskStatus": {
+                "consecLosses": self.consec_losses,
+                "pauseUntil": self.pause_until,
+                "ddPaused": self.dd_paused,
+                "ddPct": round(self.dd_pct(), 2),
+                "grossOpenNotional": round(self.gross_open_notional(), 2),
             },
             "summary": {
                 "trades": len(today_fills),
@@ -814,7 +913,8 @@ class DtbLivePaper:
         print(
             f"=== Strategy 1 DT/DB LIVE PAPER · {len(self.symbols)} symbols · "
             f"REST prices + kline scan · VOL≥{VOL_MIN} AGPro≥{AGPRO_MIN} · "
-            f"risk {RISK_FRAC*100:.0f}% · D3A-10-09 · NO REAL ORDERS ===",
+            f"sizing {SIZING_MODE} ${FIXED_NOTIONAL:.0f} · maxOpen {MAX_OPEN} · "
+            f"D3A-10-09 · NO REAL ORDERS ===",
             flush=True,
         )
         timeout = aiohttp.ClientTimeout(total=None, sock_connect=30)

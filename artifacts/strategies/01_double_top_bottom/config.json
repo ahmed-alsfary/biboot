@@ -1,18 +1,74 @@
 {
   "id": "strategy_01",
-  "nameAr": "الاستراتيجية الأولى — دبل توب وبوتوم",
-  "nameEn": "Strategy 1 — Double Top / Double Bottom",
+  "nameAr": "\u0627\u0644\u0627\u0633\u062a\u0631\u0627\u062a\u064a\u062c\u064a\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u2014 \u062f\u0628\u0644 \u062a\u0648\u0628 \u0648\u0628\u0648\u062a\u0648\u0645",
+  "nameEn": "Strategy 1 \u2014 Double Top / Double Bottom",
   "locked": true,
   "lockedAt": "2026-12-10",
   "updatedAt": "2026-12-11",
+  "riskLayerAddedAt": "2026-12-11",
+  "sizingGrowthAt": "2026-12-11",
   "status": "SELECTED",
-  "objective": "MORE_TRADES_KEEP_QUALITY",
-  "selectionReason": "H4+H1 · VOL≥1.3 · AGPro≥60 · Daily WITH · single entry · risk 20% of equity notional.",
-  "timeframes": ["4h", "1h"],
+  "objective": "GROWTH_WITH_FROZEN_RISK_LAYER",
+  "selectionReason": "H4+H1 \u00b7 VOL\u22651.3 \u00b7 AGPro\u226560 \u00b7 Daily WITH \u00b7 single entry \u00b7 compound 20% under frozen risk caps (growth). Signal params unchanged.",
+  "timeframes": [
+    "4h",
+    "1h"
+  ],
   "timeframe": "4h+1h",
   "capital": 3000.0,
-  "riskFrac": 0.2,
   "sizing": "compound_20pct_equity_at_entry",
+  "fixedNotional": 300.0,
+  "riskFrac": 0.2,
+  "sizingNote": "Growth mode: each ticket = 20% of live equity, capped by frozen risk layer (max 5 concurrent, gross\u2264100%). Fixed $300 remains diagnostic baseline. Signal filters NOT retuned.",
+  "costs": {
+    "roundTripBps": 14,
+    "note": "Fee+slippage proxy subtracted from pnl_per_usd in evidence/replays. Sensitivity also reported at 28 bps."
+  },
+  "riskManagement": {
+    "layer": "ops_overlay_no_signal_change",
+    "frozen": true,
+    "frozenAt": "2026-12-11",
+    "doNotRetuneOnValidation": true,
+    "validationWindowsDoNotTune": ["2025"],
+    "maxGrossExposureFrac": 3.0,
+    "maxConcurrentOpens": 15,
+    "ambiguousBarPolicy": "stop_first",
+    "ambiguousBarNote": "If the same bar touches stop and take-profit, assume stop fills first (already in D3A simulate_mode).",
+    "pause": {
+      "afterConsecutiveLosses": 4,
+      "pauseHoursAfterLossStreak": 24,
+      "maxDrawdownPausePct": 20.0,
+      "resumeWhenDrawdownPctBelow": 10.0
+    },
+    "note": "Ops caps raised by operator risk budget (DD tolerate ~20% / ~$1k on $3k). Concurrent 15 matches prior year peak; exposure 300% allows 15×20% tickets. Signal filters still frozen — not retuned on 2025.",
+    "operatorRiskBudget": {
+      "maxDrawdownToleratedPct": 20,
+      "approxUsdOn3k": 1000,
+      "allStopsAt15ConcurrentApproxUsd": 315,
+      "allStopsAt15ConcurrentApproxPct": 10.5
+    }
+  },
+  "paper": {
+    "startedAt": "2026-12-11",
+    "sizingUpdatedAt": "2026-12-11",
+    "sizing": "compound_20pct_equity_at_entry",
+    "riskFrac": 0.2,
+    "fixedNotional": 300.0,
+    "riskLayerEnabled": true,
+    "signalParamsFrozen": true,
+    "riskLayerFrozen": true,
+    "haltRulesRef": "artifacts/paper/magnet_live/PAPER_START.md",
+    "note": "Sizing switched to compound+risk for growth by request. Do not retune VOL/AGPro/Daily/pause thresholds."
+  },
+  "lockConfirmed": {
+    "profile": "S01_compound20_riskLayer_14bps",
+    "confirmedAt": "2026-12-11",
+    "evidence": "artifacts/backtests/year_compound_reports/bt_s01_lock_candidate_confirm.md",
+    "windows": {
+      "2026_compound_risk": {"winRate": 65.61, "profitFactor": 2.326, "pnlUsd": 10574.01, "endEquity": 13574.01},
+      "2025_exDec_compound_risk": {"winRate": 64.52, "profitFactor": 1.681, "pnlUsd": 3108.22, "endEquity": 6108.22}
+    }
+  },
   "entry": {
     "pattern": "double_top_bottom",
     "mode": "quality_retest_only",
@@ -41,7 +97,10 @@
     },
     "multiTf": {
       "enabled": true,
-      "frames": ["4h", "1h"],
+      "frames": [
+        "4h",
+        "1h"
+      ],
       "mergePolicy": "H4_first_then_H1_nonoverlap_same_symbol"
     }
   },
@@ -63,8 +122,16 @@
     "endEquity": 6582.06,
     "maxDrawdownUsd": 180.73,
     "byTf": {
-      "4h": {"trades": 369, "winRate": 69.11, "pnlUsd": 2488.57},
-      "1h": {"trades": 207, "winRate": 63.29, "pnlUsd": 1093.49}
+      "4h": {
+        "trades": 369,
+        "winRate": 69.11,
+        "pnlUsd": 2488.57
+      },
+      "1h": {
+        "trades": 207,
+        "winRate": 63.29,
+        "pnlUsd": 1093.49
+      }
     }
   },
   "yearEvidence_compound20": {

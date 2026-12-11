@@ -47,3 +47,18 @@ artifacts/tardis/**/*.gz.partial
 
 # process pids
 artifacts/run/
+
+# backtest bulk data (candles/fills — keep local only; slows git push)
+artifacts/backtests/candles/
+artifacts/backtests/candles_pre2026/
+artifacts/backtests/cache/
+artifacts/backtests/**/*.jsonl
+artifacts/backtests/**/*.json.gz
+artifacts/backtests/**/manifest_*.json
+artifacts/backtests/**/download_progress.json
+# large machine JSON dumps; keep *.md reports if desired
+artifacts/backtests/**/bt_*.json
+artifacts/backtests/bookmap_strategies/
+artifacts/backtests/universe_symbols*.json
+artifacts/backtests/backtest_*.json
+

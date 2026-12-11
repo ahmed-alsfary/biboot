@@ -1,0 +1,45 @@
+{
+  "id": "strategy_04_crash_cool_bottom",
+  "nameAr": "الاستراتيجية الرابعة — قاع بعد الانهيار + تبريد 48 ساعة",
+  "nameEn": "Strategy 4 — Crash Cool Bottom Buy",
+  "locked": false,
+  "status": "REJECTED",
+  "rejectedAt": "2026-12-11",
+  "rejectReason": "WR gate: all probes below 50% win rate (user rule). Best ~34% (D50_C12_W0); user baseline D50+48h WR 9.4%.",
+  "ideaAr": "بعد هبوط حاد ينتهي ويبرد، انتظر 48 ساعة، شراء من القاع، هدف +20%، وقف −10%.",
+  "timeframe": "1h",
+  "minWinRateGate": 50.0,
+  "capital": 3000.0,
+  "riskFrac": 0.1,
+  "entry": {
+    "minDropPct": 0.5,
+    "lookbackBars": 720,
+    "bottomConfirmBars": 24,
+    "coolWaitHours": 48
+  },
+  "exit": {
+    "takeProfitPct": 0.2,
+    "stopLossPct": 0.1,
+    "maxHoldBars": 720
+  },
+  "yearEvidence_userBaseline": {
+    "tag": "USER_D50_48h",
+    "trades": 32,
+    "winRate": 9.38,
+    "profitFactor": 0.107,
+    "compoundEnd": 2302.38,
+    "maxDrawdownUsd": 697.62
+  },
+  "yearEvidence_bestProbeSeen": {
+    "tag": "D50_C12_W0",
+    "trades": 58,
+    "winRate": 34.48,
+    "profitFactor": 0.675,
+    "compoundEnd": 2621.32,
+    "note": "Still below 50% WR gate — abandoned"
+  },
+  "artifacts": {
+    "outDir": "artifacts/backtests/crash_cool_bottom",
+    "baseline": "artifacts/backtests/crash_cool_bottom/bt_365d_USER_D50_48h.json"
+  }
+}

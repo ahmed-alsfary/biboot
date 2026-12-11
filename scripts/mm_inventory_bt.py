@@ -76,7 +76,30 @@ def run_mm(
     maker_fee_bps: float,
     vol_widen_atr: float,
     flatten_end: bool,
+    scale_with_equity: bool = False,
+    order_frac: float = 0.04,
+    max_inv_frac: float = 0.20,
+    adverse_selection: bool = False,
+    queue_priority: bool = False,
+    touch_fill_prob: float = 0.35,
+    through_fill_prob: float = 0.85,
+    adverse_markout_bps: float = 6.0,
+    seed: int = 42,
 ) -> Dict:
+    """
+    Inventory MM on 5m OHLC.
+
+    Queue (when queue_priority):
+      - price merely touches bid/ask → fill with touch_fill_prob (behind queue)
+      - price trades through (low < bid*0.9995 / high > ask*1.0005) → through_fill_prob
+
+    Adverse selection (when enabled):
+      - after a buy fill, if bar close < bid apply markout cost (toxic flow)
+      - after a sell fill, if bar close > ask apply markout cost
+    """
+    import random
+
+    rng = random.Random(seed)
     cash = capital
     inv_qty = 0.0  # base asset
     fills: List[MmFill] = []
@@ -84,17 +107,36 @@ def run_mm(
     peak_eq = capital
     max_dd = 0.0
     atr = atr_series(bars)
+    monthly: Dict[str, Dict] = {}
+
+    def month_key(ms: int) -> str:
+        return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m")
+
+    def maybe_fill(touched: bool, through: bool) -> bool:
+        if not queue_priority:
+            return touched or through
+        if through:
+            return rng.random() < through_fill_prob
+        if touched:
+            return rng.random() < touch_fill_prob
+        return False
 
     for i, b in enumerate(bars):
         mid = float(b["c"])
         h, l = float(b["h"]), float(b["l"])
+        o = float(b.get("o", mid))
         if mid <= 0:
             continue
+        eq_now = cash + inv_qty * mid
+        cur_order = order_usd
+        cur_max_inv = max_inv_usd
+        if scale_with_equity:
+            cur_order = max(10.0, eq_now * order_frac)
+            cur_max_inv = max(cur_order * 2.0, eq_now * max_inv_frac)
+
         inv_usd = inv_qty * mid
-        # inventory skew: positive inv → favor selling (lower ask / raise bid less)
-        skew = (inv_usd / max(max_inv_usd, 1.0)) * skew_bps_per_inv
-        # volatility widen
-        atr_pct = (atr[i] / mid * 10000.0) if atr[i] > 0 else 0.0  # bps of price
+        skew = (inv_usd / max(cur_max_inv, 1.0)) * skew_bps_per_inv
+        atr_pct = (atr[i] / mid * 10000.0) if atr[i] > 0 else 0.0
         widen = vol_widen_atr * atr_pct
         half = max(0.5, half_spread_bps + widen)
         bid = mid * (1.0 - (half - skew) / 10000.0)
@@ -103,53 +145,104 @@ def run_mm(
             bid, ask = mid * 0.9999, mid * 1.0001
 
         fee = maker_fee_bps / 10000.0
-        # Within-bar: process buy then sell (optimistic); size clipped by inventory caps
-        if l <= bid and inv_usd < max_inv_usd * 0.98:
-            qty = order_usd / bid
-            room = max(0.0, (max_inv_usd / mid) - inv_qty)
-            qty = min(qty, room)
-            if qty > 0:
-                cash -= qty * bid * (1.0 + fee)
-                inv_qty += qty
-                fills.append(MmFill(int(b["t"]), "buy", bid, qty, inv_qty, cash))
-                inv_usd = inv_qty * mid
+        mark = adverse_markout_bps / 10000.0
+        filled = False
 
-        if h >= ask and inv_usd > -max_inv_usd * 0.98:
-            qty = order_usd / ask
-            room = max(0.0, inv_qty + (max_inv_usd / mid))  # how much we can sell before -cap
+        # Buy (bid)
+        bid_touch = l <= bid
+        bid_through = l < bid * 0.9995
+        if bid_touch and inv_usd < cur_max_inv * 0.98 and maybe_fill(bid_touch, bid_through):
+            qty = cur_order / bid
+            room = max(0.0, (cur_max_inv / mid) - inv_qty)
             qty = min(qty, room)
             if qty > 0:
-                cash += qty * ask * (1.0 - fee)
+                px = bid
+                cash -= qty * px * (1.0 + fee)
+                # adverse: bought and market continues down into close
+                if adverse_selection and mid < px:
+                    cash -= qty * px * mark
+                inv_qty += qty
+                fills.append(MmFill(int(b["t"]), "buy", px, qty, inv_qty, cash))
+                inv_usd = inv_qty * mid
+                filled = True
+
+        # Sell (ask)
+        ask_touch = h >= ask
+        ask_through = h > ask * 1.0005
+        if ask_touch and inv_usd > -cur_max_inv * 0.98 and maybe_fill(ask_touch, ask_through):
+            qty = cur_order / ask
+            room = max(0.0, inv_qty + (cur_max_inv / mid))
+            qty = min(qty, room)
+            if qty > 0:
+                px = ask
+                cash += qty * px * (1.0 - fee)
+                if adverse_selection and mid > px:
+                    cash -= qty * px * mark
                 inv_qty -= qty
-                fills.append(MmFill(int(b["t"]), "sell", ask, qty, inv_qty, cash))
+                fills.append(MmFill(int(b["t"]), "sell", px, qty, inv_qty, cash))
+                filled = True
 
         eq = cash + inv_qty * mid
         peak_eq = max(peak_eq, eq)
         max_dd = max(max_dd, peak_eq - eq)
+        mk = month_key(int(b["t"]))
+        if mk not in monthly:
+            monthly[mk] = {
+                "startEquity": round(eq_now, 2),
+                "fills": 0,
+                "endEquity": round(eq, 2),
+                "peak": eq,
+                "maxDd": 0.0,
+            }
+        mrow = monthly[mk]
+        mrow["peak"] = max(mrow["peak"], eq)
+        mrow["maxDd"] = max(mrow["maxDd"], mrow["peak"] - eq)
+        if filled:
+            mrow["fills"] += 1
+        mrow["endEquity"] = round(eq, 2)
         if i % 12 == 0:
             equity_curve.append(
                 {"t": int(b["t"]), "equity": round(eq, 2), "invUsd": round(inv_qty * mid, 2)}
             )
 
-    # flatten
+    # flatten at mid with taker-ish fee (2x maker)
     last = bars[-1]
     mid = float(last["c"])
     if flatten_end and abs(inv_qty) > 1e-12:
-        side = "sell" if inv_qty > 0 else "buy"
-        px = mid
         qty = abs(inv_qty)
-        fee = maker_fee_bps / 10000.0
+        fee = abs(maker_fee_bps) * 2 / 10000.0  # crossing spread / taker proxy
         if inv_qty > 0:
-            cash += qty * px * (1.0 - fee)
+            cash += qty * mid * (1.0 - fee)
             inv_qty = 0.0
+            fills.append(MmFill(int(last["t"]), "sell_flat", mid, qty, 0.0, cash))
         else:
-            cash -= qty * px * (1.0 + fee)
+            cash -= qty * mid * (1.0 + fee)
             inv_qty = 0.0
-        fills.append(MmFill(int(last["t"]), side + "_flat", px, qty, 0.0, cash))
+            fills.append(MmFill(int(last["t"]), "buy_flat", mid, qty, 0.0, cash))
 
     end_eq = cash + inv_qty * mid
     buys = [f for f in fills if f.side == "buy"]
     sells = [f for f in fills if f.side.startswith("sell")]
+    months = []
+    prev_end = capital
+    for mk in sorted(monthly):
+        row = monthly[mk]
+        start_e = capital if not months else prev_end
+        end_e = row["endEquity"]
+        peak = max(row.get("peak", end_e), start_e)
+        max_dd_m = row.get("maxDd", 0.0)
+        months.append(
+            {
+                "month": mk,
+                "fills": row["fills"],
+                "startEquity": round(start_e, 2),
+                "endEquity": round(end_e, 2),
+                "pnlUsd": round(end_e - start_e, 2),
+                "maxDrawdownUsd": round(max_dd_m, 2),
+                "maxDrawdownPct": round(max_dd_m / peak * 100, 2) if peak else 0.0,
+            }
+        )
+        prev_end = end_e
     return {
         "trades": len(fills),
         "buys": len(buys),
@@ -163,6 +256,10 @@ def run_mm(
         "avgTradeUsd": round(order_usd, 2),
         "fillsSample": [asdict(f) for f in fills[:5] + fills[-3:]],
         "equityPoints": len(equity_curve),
+        "months": months,
+        "scaleWithEquity": scale_with_equity,
+        "adverseSelection": adverse_selection,
+        "queuePriority": queue_priority,
     }
 
 
@@ -178,6 +275,9 @@ def main() -> int:
     ap.add_argument("--maker-fee-bps", type=float, default=-1.0, help="Maker fee bps (neg=rebate)")
     ap.add_argument("--vol-widen", type=float, default=0.15, help="Multiply ATR-bps into spread")
     ap.add_argument("--no-flatten", action="store_true")
+    ap.add_argument("--scale-equity", action="store_true", help="Grow order/maxInv with live equity")
+    ap.add_argument("--order-frac", type=float, default=0.04, help="Order size as fraction of equity")
+    ap.add_argument("--max-inv-frac", type=float, default=0.20, help="Max |inv| as fraction of equity")
     args = ap.parse_args()
 
     symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()]
@@ -217,6 +317,9 @@ def main() -> int:
             maker_fee_bps=args.maker_fee_bps,
             vol_widen_atr=args.vol_widen,
             flatten_end=not args.no_flatten,
+            scale_with_equity=args.scale_equity,
+            order_frac=args.order_frac,
+            max_inv_frac=args.max_inv_frac,
         )
         r["symbol"] = sym
         r["days"] = args.days

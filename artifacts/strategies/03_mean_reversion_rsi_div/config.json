@@ -1,0 +1,76 @@
+{
+  "id": "strategy_03_mean_rev_rsi_div",
+  "nameAr": "\u0627\u0644\u0627\u0633\u062a\u0631\u0627\u062a\u064a\u062c\u064a\u0629 \u0627\u0644\u062b\u0627\u0644\u062b\u0629 \u2014 \u0645\u062a\u0648\u0633\u0637 \u0639\u0643\u0633\u064a + \u062a\u0628\u0627\u0639\u062f RSI",
+  "nameEn": "Strategy 3 \u2014 Mean Reversion + RSI Divergence",
+  "locked": false,
+  "status": "CANDIDATE",
+  "objective": "Catch stretched moves that lose momentum and snap back to the mean",
+  "timeframe": "1h",
+  "capital": 3000.0,
+  "riskFrac": 0.1,
+  "entry": {
+    "meanPeriod": 50,
+    "zEntry": 1.5,
+    "rsiPeriod": 14,
+    "requireRsiDiv": true,
+    "rsiExtremeLongMax": 40,
+    "rsiExtremeShortMin": 60,
+    "swingLeft": 2,
+    "swingRight": 2,
+    "divLookbackBars": 48,
+    "atrPeriod": 14,
+    "stopAtrMult": 1.0,
+    "maxStopPct": 0.035,
+    "minRr": 1.0,
+    "coinGate": {
+      "enabled": true,
+      "minQuoteVol24h": 5000000,
+      "minAgeDays": 30,
+      "requireQualityCoin": true
+    },
+    "coolBars": 6,
+    "takeMode": "mean",
+    "takeRr": 1.5,
+    "dailyFilter": "off"
+  },
+  "exit": {
+    "mode": "D3A-08-08",
+    "hardTp": "mean"
+  },
+  "artifacts": {
+    "evidence": "artifacts/backtests/mean_rev_rsi_div/bt_365d_FINAL_SMA50_ATR1_RSI40_D308.json",
+    "tuneSummary": "artifacts/backtests/mean_rev_rsi_div/bt_365d_tune_summary.json",
+    "outDir": "artifacts/backtests/mean_rev_rsi_div",
+    "finalCombo": "artifacts/backtests/mean_rev_rsi_div/bt_365d_final_combo_summary.json"
+  },
+  "updatedAt": "2026-12-11",
+  "selectionReason": "Final combo FINAL_SMA50_ATR1_RSI40_D308: WR 64.81% PF 1.665 compound $12074.27 DD $640.35",
+  "yearEvidence_fixed300": {
+    "trades": 4442,
+    "winRate": 64.81,
+    "profitFactor": 1.665,
+    "endEquity": 7250.88
+  },
+  "yearEvidence_compound10": {
+    "trades": 4442,
+    "winRate": 64.81,
+    "endEquity": 12074.27,
+    "maxDrawdownUsd": 640.35
+  },
+  "qualityNote": {
+    "balancedAlt": "FINAL_SMA50_ATR1_D308_cool12",
+    "winRate": 65.79,
+    "profitFactor": 1.907,
+    "compoundEnd": 9047.17,
+    "maxDD": 301.75,
+    "note": "Fewer trades, higher PF and lower DD than growth candidate"
+  },
+  "baselineBeforeTune": {
+    "tag": "Z1.5_DIVon",
+    "winRate": 53.43,
+    "profitFactor": 1.207,
+    "compoundEnd": 4535.7,
+    "maxDD": 472.65
+  }
+}
+
