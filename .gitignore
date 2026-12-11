@@ -8,6 +8,35 @@
 .vs/
 .idea/
 .DS_Store
-artifacts/logs/worker.log
-artifacts/logs/api.log
+
+# logs
 *.log
+artifacts/logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# live paper / bots (runtime only)
+artifacts/paper/magnet_live/bot.pid
+artifacts/paper/magnet_live/state.json
+artifacts/paper/magnet_live/fills.jsonl
+artifacts/paper/magnet_live/fills_archive_*.jsonl
+artifacts/paper/magnet_live/bot.log
+artifacts/paper/magnet_s2/live_index.json
+
+# bookmap live feed runtime
+artifacts/tardis/**/live_feed.pid
+artifacts/tardis/**/live_feed.log
+artifacts/tardis/**/*.json.tmp
+**/heatmap_*.json.tmp
+
+# local caches
+.lake_cache/
+**/.cache/
+
+# process pids
+artifacts/run/
