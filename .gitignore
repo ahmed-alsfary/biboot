@@ -28,11 +28,18 @@ artifacts/paper/magnet_live/fills_archive_*.jsonl
 artifacts/paper/magnet_live/bot.log
 artifacts/paper/magnet_s2/live_index.json
 
-# bookmap live feed runtime
+# bookmap / tardis — runtime + bulky downloads (GitHub 100MB limit)
 artifacts/tardis/**/live_feed.pid
 artifacts/tardis/**/live_feed.log
 artifacts/tardis/**/*.json.tmp
 **/heatmap_*.json.tmp
+artifacts/tardis/**/*.jsonl
+artifacts/tardis/**/book_snapshot_*
+artifacts/tardis/**/*.csv.gz
+artifacts/tardis/**/*.csv.gz.partial
+artifacts/tardis/**/*.partial
+artifacts/tardis/**/*.gz
+artifacts/tardis/**/*.gz.partial
 
 # local caches
 .lake_cache/
