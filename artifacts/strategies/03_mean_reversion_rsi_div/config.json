@@ -1,9 +1,11 @@
 {
   "id": "strategy_03_mean_rev_rsi_div",
-  "nameAr": "\u0627\u0644\u0627\u0633\u062a\u0631\u0627\u062a\u064a\u062c\u064a\u0629 \u0627\u0644\u062b\u0627\u0644\u062b\u0629 \u2014 \u0645\u062a\u0648\u0633\u0637 \u0639\u0643\u0633\u064a + \u062a\u0628\u0627\u0639\u062f RSI",
-  "nameEn": "Strategy 3 \u2014 Mean Reversion + RSI Divergence",
+  "nameAr": "الاستراتيجية الثالثة — متوسط عكسي + تباعد RSI",
+  "nameEn": "Strategy 3 — Mean Reversion + RSI Divergence",
   "locked": false,
-  "status": "CANDIDATE",
+  "paramsFrozen": true,
+  "frozenAt": "2026-12-12",
+  "status": "CANDIDATE_SOFT_LOCK",
   "objective": "Catch stretched moves that lose momentum and snap back to the mean",
   "timeframe": "1h",
   "capital": 3000.0,
@@ -13,8 +15,8 @@
     "zEntry": 1.5,
     "rsiPeriod": 14,
     "requireRsiDiv": true,
-    "rsiExtremeLongMax": 40,
-    "rsiExtremeShortMin": 60,
+    "rsiExtremeLongMax": 35,
+    "rsiExtremeShortMin": 65,
     "swingLeft": 2,
     "swingRight": 2,
     "divLookbackBars": 48,
@@ -28,7 +30,7 @@
       "minAgeDays": 30,
       "requireQualityCoin": true
     },
-    "coolBars": 6,
+    "coolBars": 18,
     "takeMode": "mean",
     "takeRr": 1.5,
     "dailyFilter": "off"
@@ -38,32 +40,61 @@
     "hardTp": "mean"
   },
   "artifacts": {
-    "evidence": "artifacts/backtests/mean_rev_rsi_div/bt_365d_FINAL_SMA50_ATR1_RSI40_D308.json",
+    "evidence": "artifacts/backtests/mean_rev_rsi_div/bt_365d_Q_cool18.json",
+    "monthlyDetail": "artifacts/backtests/mean_rev_rsi_div/bt_365d_Q_cool18_monthly_detail.md",
+    "validation": "artifacts/backtests/mean_rev_rsi_div/bt_s03_Q_cool18_validation.md",
+    "qualityGrid": "artifacts/backtests/mean_rev_rsi_div/bt_365d_quality_wr_grid.json",
     "tuneSummary": "artifacts/backtests/mean_rev_rsi_div/bt_365d_tune_summary.json",
     "outDir": "artifacts/backtests/mean_rev_rsi_div",
     "finalCombo": "artifacts/backtests/mean_rev_rsi_div/bt_365d_final_combo_summary.json"
   },
-  "updatedAt": "2026-12-11",
-  "selectionReason": "Final combo FINAL_SMA50_ATR1_RSI40_D308: WR 64.81% PF 1.665 compound $12074.27 DD $640.35",
+  "updatedAt": "2026-12-12",
+  "selectionReason": "Q_cool18 soft-lock. Strict gap review: edge survives 28bps + 0.5% stop slip; FAILS 1% stop-gap expectancy. Exposure cap required before paper.",
+  "riskManagement": {
+    "layer": "ops_overlay_recommended_not_yet_live",
+    "frozen": false,
+    "doNotRetuneOnValidation": true,
+    "validationWindowsDoNotTune": ["2025"],
+    "maxGrossExposureFrac": 1.0,
+    "maxConcurrentOpens": 10,
+    "note": "Default recommend 100% exposure (~10×$300). S01 ops uses 300%/15 — optional later. Original Q_cool18 evidence had no exposure cap (peak ~13 opens / ~130%).",
+    "stopSlipStress": {
+      "survive0_5pct": true,
+      "survive1_0pct": false,
+      "note": "At +1% SL gap fill, year expectancy turns negative — MR correlation risk."
+    }
+  },
+  "validation": {
+    "verdictInitial": "PASS_CANDIDATE_READY_FOR_SOFT_LOCK",
+    "verdictStrictGaps": "CONDITIONAL_STRICT_EDGE_OK_CRISIS_FRAGILE",
+    "provenance": "artifacts/backtests/mean_rev_rsi_div/s03_param_lock_provenance.md",
+    "gapsReport": "artifacts/backtests/mean_rev_rsi_div/bt_s03_Q_cool18_validation_gaps.md",
+    "variantsTriedApprox": 54,
+    "selectionWindow": "2026_cache_only",
+    "holdout2025UsedForTune": false
+  },
   "yearEvidence_fixed300": {
-    "trades": 4442,
-    "winRate": 64.81,
-    "profitFactor": 1.665,
-    "endEquity": 7250.88
+    "trades": 2490,
+    "winRate": 66.22,
+    "profitFactor": 1.93,
+    "endEquity": 6181.05
   },
   "yearEvidence_compound10": {
-    "trades": 4442,
-    "winRate": 64.81,
-    "endEquity": 12074.27,
-    "maxDrawdownUsd": 640.35
+    "trades": 2490,
+    "winRate": 66.22,
+    "endEquity": 8551.44,
+    "maxDrawdownUsd": 269.68
   },
-  "qualityNote": {
-    "balancedAlt": "FINAL_SMA50_ATR1_D308_cool12",
-    "winRate": 65.79,
-    "profitFactor": 1.907,
-    "compoundEnd": 9047.17,
-    "maxDD": 301.75,
-    "note": "Fewer trades, higher PF and lower DD than growth candidate"
+  "growthAlt": {
+    "tag": "FINAL_SMA50_ATR1_RSI40_D308",
+    "coolBars": 6,
+    "rsiExtremeLongMax": 40,
+    "rsiExtremeShortMin": 60,
+    "winRate": 64.81,
+    "profitFactor": 1.665,
+    "compoundEnd": 12074.27,
+    "maxDD": 640.35,
+    "note": "Higher compound / more trades; lower WR and higher DD than accuracy candidate"
   },
   "baselineBeforeTune": {
     "tag": "Z1.5_DIVon",
@@ -73,4 +104,3 @@
     "maxDD": 472.65
   }
 }
-
