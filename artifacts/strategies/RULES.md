@@ -7,6 +7,7 @@
 | Strategy | الحالة | WR سنة (مرجع) |
 |----------|--------|----------------|
 | 01 DT/DB H4+H1 | SELECTED | ~67% |
-| 03 Mean Rev + RSI Div | CANDIDATE | ~64.8% |
+| 03 Mean Rev + RSI Div | CANDIDATE_SOFT_LOCK | ~66% (مشروط) |
 | 04 Crash Cool Bottom | **REJECTED** | ≤34% |
 | 02 Market Making | EXPERIMENTAL | نموذج مختلف (ليس WR إشارات) |
+| 05 Spot DCA | **REJECTED** | ~0% عائد · رأس مال معلّق |

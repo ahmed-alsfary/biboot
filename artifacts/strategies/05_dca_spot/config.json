@@ -1,0 +1,43 @@
+{
+  "id": "strategy_05_dca_spot",
+  "nameAr": "الاستراتيجية الخامسة — DCA عملات صغيرة (بيع عند الربح فقط)",
+  "nameEn": "Strategy 5 — Small-cap DCA (sell only in profit)",
+  "locked": false,
+  "status": "REJECTED",
+  "rejectedAt": "2026-12-12",
+  "rejectReason": "Operator reject: near-flat edge. Smallcap profit-only ~+0.5% (2026) / -0.2% (2025) on $3000; capital stuck in underwater bags; not competitive with S01. No further tune.",
+  "objective": "Accumulate small-cap spot via scheduled buys; sell only in profit",
+  "gateNote": "Accumulation strategy — rejected on return/opportunity-cost, not WR gate",
+  "capital": 3000.0,
+  "primaryRules": {
+    "universe": "smallcap_exclude_majors",
+    "sellOnlyInProfit": true,
+    "minProfitPct": 0.02,
+    "neverSellAtLoss": true,
+    "intervalDays": 7,
+    "dipMultBelowSma": 2.0
+  },
+  "yearEvidence_smallcapProfitOnly": {
+    "tag": "smallcap_profit_only_365d",
+    "endEquityMtm": 3015.32,
+    "returnOnCapitalPct": 0.51,
+    "sells": 241,
+    "sellLosses": 0,
+    "openBags": 16,
+    "realizedPnlUsd": 129.73
+  },
+  "holdoutEvidence_2025": {
+    "tag": "smallcap_profit_only_pre2026",
+    "endEquityMtm": 2995.34,
+    "returnOnCapitalPct": -0.16,
+    "sells": 265,
+    "sellLosses": 0,
+    "openBags": 17
+  },
+  "artifacts": {
+    "outDir": "artifacts/backtests/dca_spot",
+    "smallcap2026": "artifacts/backtests/dca_spot/bt_smallcap_profit_only_365d.md",
+    "smallcap2025": "artifacts/backtests/dca_spot/bt_smallcap_profit_only_pre2026.md"
+  },
+  "updatedAt": "2026-12-12"
+}
